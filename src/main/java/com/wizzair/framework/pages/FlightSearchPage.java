@@ -17,130 +17,56 @@ import java.util.List;
  */
 public class FlightSearchPage extends BasePage {
 
-    // Flight list container
-    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/flightList")
-    @iOSXCUITFindBy(accessibility = "Flight List")
-    private WebElement flightList;
+    @AndroidFindBy(uiAutomator = "new UiSelector().text(\"Fare finder\")")
+    @iOSXCUITFindBy(accessibility = "Fare finder")
+    private WebElement fareFinderTab;
 
-    // Individual flight items
-    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/flightItem")
-    @iOSXCUITFindBy(accessibility = "Flight Item")
-    private List<WebElement> flightItems;
+    @AndroidFindBy(uiAutomator = "new UiSelector().text(\"LEAVING FROM\")")
+    @iOSXCUITFindBy(accessibility = "LEAVING FROM")
+    private WebElement leavingFromField;
 
-    // Loading indicator
-    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/loadingIndicator")
-    @iOSXCUITFindBy(accessibility = "Loading")
-    private WebElement loadingIndicator;
+    @AndroidFindBy(uiAutomator = "new UiSelector().text(\"Search flights\")")
+    @iOSXCUITFindBy(accessibility = "Search flights")
+    private WebElement searchFlightsButton;
 
     /**
-     * Check if search results page is loaded
-     * @return true if flight list is visible
+     * Navigates to Fare Finder and starts search.
+     * @param departureCity "Tirana"
      */
-    public boolean isPageLoaded() {
-        try {
-            return isDisplayed(flightList);
-        } catch (Exception e) {
-            return false;
-        }
+    public void searchFareFinder(String departureCity) {
+        fareFinderTab.click();
+        leavingFromField.click();
+
+        // Select departure city from the list dynamically
+        getElementByText(departureCity).click();
+
+        searchFlightsButton.click();
     }
 
     /**
-     * Scroll down to load more flights (infinite scroll)
-     * @param scrollCount Number of times to scroll
+     * Performs infinite scroll until the destination city is found and verified.
+     * @param targetCity "Larnaca"
      */
-    public void scrollToLoadMoreFlights(int scrollCount) {
-        for (int i = 0; i < scrollCount; i++) {
-            ScrollHelper.scrollDown(0.5);
-            // Wait for content to load
-            try {
-                Thread.sleep(1500);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                break;
-            }
-        }
-    }
+    public void scrollUntilDestinationFound(String targetCity) {
+        boolean isFound = false;
+        int maxScrolls = 20;
 
-    /**
-     * Find and select a specific flight by flight number
-     * Uses infinite scroll to find the flight if not immediately visible
-     * @param flightNumber Flight number to find (e.g., "W61234")
-     * @param maxScrolls Maximum number of scroll attempts
-     * @return true if flight was found and selected
-     */
-    public boolean findAndSelectFlight(String flightNumber, int maxScrolls) {
-        // Try to find flight in current view
-        for (WebElement flightItem : flightItems) {
-            try {
-                String flightText = getText(flightItem);
-                if (flightText.contains(flightNumber)) {
-                    click(flightItem);
-                    return true;
-                }
-            } catch (Exception e) {
-                // Continue searching
-            }
-        }
-
-        // If not found, scroll and search
         for (int i = 0; i < maxScrolls; i++) {
-            ScrollHelper.scrollDown(0.5);
-            
-            // Wait for new content to load
             try {
-                Thread.sleep(1500);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return false;
-            }
-
-            // Refresh flight items list - re-find elements
-            try {
-                // Re-initialize page factory to refresh elements
-                PageFactory.initElements(new AppiumFieldDecorator(
-                    driver, Duration.ofSeconds(com.wizzair.framework.config.AppConfig.getImplicitWait())), this);
-            } catch (Exception e) {
-                // Continue scrolling
-            }
-
-            // Check again
-            for (WebElement flightItem : flightItems) {
-                try {
-                    String flightText = getText(flightItem);
-                    if (flightText.contains(flightNumber)) {
-                        click(flightItem);
-                        return true;
-                    }
-                } catch (Exception e) {
-                    // Continue searching
+                WebElement cityElement = getElementByText(targetCity);
+                if (cityElement.isDisplayed()) {
+                    System.out.println("Verified: " + targetCity + " is visible.");
+                    // Optional: cityElement.click(); // If you want to select it
+                    isFound = true;
+                    break;
                 }
+            } catch (Exception e) {
+                swipeUp(); // Performs platform-specific swipe
             }
         }
 
-        return false;
-    }
-
-    /**
-     * Get count of currently visible flights
-     * @return Number of flight items visible
-     */
-    public int getVisibleFlightCount() {
-        try {
-            return flightItems.size();
-        } catch (Exception e) {
-            return 0;
-        }
-    }
-
-    /**
-     * Wait for loading to complete
-     */
-    public void waitForLoadingToComplete() {
-        try {
-            WaitStrategy.waitForElementInvisible(loadingIndicator, 30);
-        } catch (Exception e) {
-            // Loading indicator may not be present, continue
+        if (!isFound) {
+            throw new RuntimeException("Target city " + targetCity + " not found after scrolling.");
         }
     }
 }
-

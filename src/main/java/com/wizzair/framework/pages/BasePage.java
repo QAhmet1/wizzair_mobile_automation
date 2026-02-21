@@ -2,13 +2,19 @@ package com.wizzair.framework.pages;
 
 import com.wizzair.framework.config.AppConfig;
 import com.wizzair.framework.drivers.DriverManager;
+import com.wizzair.framework.enums.Platform;
 import com.wizzair.framework.utils.WaitStrategy;
+import io.appium.java_client.AppiumBy;
 import io.appium.java_client.AppiumDriver;
+import io.appium.java_client.android.AndroidDriver;
 import io.appium.java_client.pagefactory.AppiumFieldDecorator;
+import org.openqa.selenium.interactions.PointerInput;
+import org.openqa.selenium.interactions.Sequence;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.openqa.selenium.WebElement;
 import java.time.Duration;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -138,5 +144,65 @@ public class BasePage {
         String baseUrl = AppConfig.getDeepLinkBaseUrl();
         String url = String.format("%s/en-gb/flights/%s", baseUrl, flightNumber);
         openDeepLink(url);
+    }
+
+    /**
+     * Generic vertical swipe that works for both Android and iOS.
+     * Includes English comments as requested.
+     */
+    public void swipeUp() {
+        String platform = AppConfig.getPlatform().getValue(); // Getting platform from your config
+
+        if (platform.equalsIgnoreCase("Android")) {
+            // Standard W3C Action for Android
+            int width = driver.manage().window().getSize().width;
+            int height = driver.manage().window().getSize().height;
+            int startX = width / 2;
+            int startY = (int) (height * 0.7);
+            int endY = (int) (height * 0.3);
+
+            PointerInput finger = new PointerInput(PointerInput.Kind.TOUCH, "finger");
+            Sequence swipe = new Sequence(finger, 1);
+            swipe.addAction(finger.createPointerMove(Duration.ZERO, PointerInput.Origin.viewport(), startX, startY));
+            swipe.addAction(finger.createPointerDown(PointerInput.MouseButton.LEFT.asArg()));
+            swipe.addAction(finger.createPointerMove(Duration.ofMillis(600), PointerInput.Origin.viewport(), startX, endY));
+            swipe.addAction(finger.createPointerUp(PointerInput.MouseButton.LEFT.asArg()));
+            driver.perform(Collections.singletonList(swipe));
+        } else {
+            // iOS specific optimized swipe
+            Map<String, Object> params = new HashMap<>();
+            params.put("direction", "up");
+            driver.executeScript("mobile: swipe", params);
+        }
+    }
+
+    /**
+     * Finds an element dynamically based on text/label for cross-platform support.
+     */
+    public WebElement getElementByText(String text) {
+        String platform = AppConfig.getPlatform().getValue();
+        if (platform.equalsIgnoreCase("Android")) {
+            return driver.findElement(AppiumBy.androidUIAutomator("new UiSelector().text(\"" + text + "\")"));
+        } else {
+            return driver.findElement(AppiumBy.iOSNsPredicateString("label == '" + text + "' OR name == '" + text + "'"));
+        }
+    }
+
+    public void scrollToElement(String text) {
+        // Android native scrolling is much faster than manual swipe sequences
+        Platform platform = AppConfig.getPlatform();
+
+        if (platform == Platform.ANDROID) {
+            // Android native scroll - the one that brought us down to 51s!
+            ((AndroidDriver) DriverManager.getDriver()).findElement(AppiumBy.androidUIAutomator(
+                    "new UiScrollable(new UiSelector().scrollable(true))" +
+                            ".scrollIntoView(new UiSelector().text(\"" + text + "\"))"));
+        } else if (platform == Platform.IOS) {
+            // iOS native scroll (XCUITest)
+            Map<String, Object> params = new HashMap<>();
+            params.put("predicateString", "label == '" + text + "'");
+            params.put("direction", "down");
+            DriverManager.getDriver().executeScript("mobile: scroll", params);
+        }
     }
 }
