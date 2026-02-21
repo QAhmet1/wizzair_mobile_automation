@@ -1,7 +1,6 @@
 package com.wizzair.framework.pages;
 
 import com.wizzair.framework.utils.PermissionHandler;
-import com.wizzair.framework.utils.WaitStrategy;
 import io.appium.java_client.pagefactory.AndroidFindBy;
 import io.appium.java_client.pagefactory.iOSXCUITFindBy;
 import org.openqa.selenium.WebElement;
@@ -15,9 +14,14 @@ import java.util.List;
 public class FlightDetailPage extends BasePage {
 
     // Flight number display
-    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/flightNumber")
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/toolbar_title")
     @iOSXCUITFindBy(accessibility = "Flight Number")
-    private WebElement flightNumber;
+    private WebElement toolbarTitle;
+
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/toolbar_subtitle")
+    @iOSXCUITFindBy(accessibility = "Flight Number")
+    private WebElement toolbarSubtitle;
+
 
     // Departure city/airport
     @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/departureCity")
@@ -30,7 +34,7 @@ public class FlightDetailPage extends BasePage {
     private WebElement arrivalCity;
 
     // Flight date/time info
-    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/flightDate")
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/date")
     @iOSXCUITFindBy(accessibility = "Flight Date")
     private WebElement flightDateInfo;
 
@@ -62,7 +66,7 @@ public class FlightDetailPage extends BasePage {
      */
     public boolean isPageLoaded() {
         try {
-            return isDisplayed(departureCity) && isDisplayed(arrivalCity);
+            return isDisplayed(toolbarTitle);
         } catch (Exception e) {
             return false;
         }
@@ -72,29 +76,14 @@ public class FlightDetailPage extends BasePage {
      * Get flight number text
      * @return Flight number string
      */
-    public String getFlightNumberText() {
+    public String getFlightTitleText() {
         try {
-            return getText(flightNumber);
+            return getText(toolbarTitle);
         } catch (Exception e) {
             return "";
         }
     }
 
-    /**
-     * Get departure city text
-     * @return Departure city name
-     */
-    public String getDepartureCity() {
-        return getText(departureCity);
-    }
-
-    /**
-     * Get arrival city text
-     * @return Arrival city name
-     */
-    public String getArrivalCity() {
-        return getText(arrivalCity);
-    }
 
     /**
      * Get flight date/time info
@@ -110,12 +99,12 @@ public class FlightDetailPage extends BasePage {
 
     /**
      * Verify flight details match expected values
-     * @param expectedFlightNumber Expected flight number (can be partial)
+     * @param expectedFlightTitle Expected flight number (can be partial)
      * @return true if flight number contains expected value
      */
-    public boolean verifyFlightDetails(String expectedFlightNumber) {
-        String actualFlightNumber = getFlightNumberText();
-        return actualFlightNumber.contains(expectedFlightNumber);
+    public boolean verifyFlightDetails(String expectedFlightTitle) {
+        String actualFlightNumber = getFlightTitleText();
+        return actualFlightNumber.contains(expectedFlightTitle);
     }
 
     /**
@@ -130,5 +119,27 @@ public class FlightDetailPage extends BasePage {
      */
     public void clickSelect() {
         click(selectButton);
+    }
+
+    /**
+     * Gets the departure airport code by parsing the toolbar title (e.g., "LTN - BUD")
+     */
+    public String getDepartureCity() {
+        String fullTitle = getText(toolbarTitle); // "LTN - BUD"
+        if (fullTitle.contains("-")) {
+            return fullTitle.split("-")[0].trim(); // Returns "LTN"
+        }
+        return fullTitle;
+    }
+
+    /**
+     * Gets the arrival airport code by parsing the toolbar title (e.g., "LTN - BUD")
+     */
+    public String getArrivalCity() {
+        String fullTitle = getText(toolbarTitle); // "LTN - BUD"
+        if (fullTitle.contains("-")) {
+            return fullTitle.split("-")[1].trim(); // Returns "BUD"
+        }
+        return fullTitle;
     }
 }

@@ -64,7 +64,7 @@ public class BasePage {
      */
     protected boolean isDisplayed(WebElement element) {
         try {
-            return WaitStrategy.waitForElementVisible(element, AppConfig.getShortTimeout()) != null;
+            return WaitStrategy.waitForElementVisible(element, AppConfig.getLongTimeout()) != null;
         } catch (Exception e) {
             return false;
         }
@@ -78,11 +78,11 @@ public class BasePage {
     public void openDeepLink(String url) {
         Map<String, Object> params = new HashMap<>();
         params.put("url", url);
-        
+
         // Get app package/bundle ID from configuration
         String appPackage = AppConfig.getAndroidAppPackage();
         String bundleId = AppConfig.getIosBundleId();
-        
+
         if (appPackage != null && !appPackage.isEmpty()) {
             params.put("package", appPackage);
         } else if (bundleId != null && !bundleId.isEmpty()) {
@@ -121,10 +121,13 @@ public class BasePage {
      * @param date Flight date in YYYY-MM-DD format
      */
     public void openFlightDeepLink(String departure, String arrival, String date) {
-        String baseUrl = AppConfig.getDeepLinkBaseUrl();
-        String url = String.format("%s/en-gb/booking/select-flight/%s/%s/%s/null/1/0/0/null", 
-            baseUrl, departure, arrival, date);
-        openDeepLink(url);
+        /*
+         * Using custom scheme 'wizzair://' instead of 'https://'
+         * to ensure Android Intent resolver picks the app directly.
+         */
+        String deepLink = String.format("wizzair://booking/select-flight/%s/%s/%s/null/1/0/0/null",
+                departure, arrival, date);
+        openDeepLink(deepLink);
     }
 
     /**

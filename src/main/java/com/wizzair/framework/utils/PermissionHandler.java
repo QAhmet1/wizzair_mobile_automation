@@ -38,61 +38,35 @@ public class PermissionHandler {
      */
     private static void handleAndroidPermissions() {
         AppiumDriver driver = DriverManager.getDriver();
-        
-        // Common Android permission button locators
-        String[] allowButtonTexts = {
-            "Allow", "ALLOW", "While using the app", "While using the app only",
-            "OK", "Yes", "Accept", "Grant"
-        };
-        
-        // Try to find and click permission buttons
-        for (String buttonText : allowButtonTexts) {
-            try {
-                // Try by text
-                List<WebElement> buttons = driver.findElements(By.xpath(
-                    "//android.widget.Button[@text='" + buttonText + "'] | " +
-                    "//android.widget.Button[contains(@text, '" + buttonText + "')] | " +
-                    "//*[@text='" + buttonText + "']"
-                ));
-                
-                for (WebElement button : buttons) {
-                    if (button.isDisplayed()) {
-                        button.click();
-                        // Wait a bit for next permission dialog if any
-                        try {
-                            Thread.sleep(1000);
-                        } catch (InterruptedException e) {
-                            Thread.currentThread().interrupt();
-                        }
-                        break;
-                    }
-                }
-            } catch (Exception e) {
-                // Continue trying other button texts
-            }
-        }
-        
-        // Also try by resource ID (common Android permission IDs)
-        String[] resourceIds = {
-            "com.android.packageinstaller:id/permission_allow_button",
-            "com.android.permissioncontroller:id/permission_allow_button",
-            "android:id/button1" // Generic OK button
-        };
-        
-        for (String resourceId : resourceIds) {
-            try {
-                WebElement button = driver.findElement(By.id(resourceId));
+
+        // Combine all texts and resource IDs into a single XPath to minimize driver calls
+        // This significantly reduces the time spent if popups are not present
+        String combinedXpath = "//*[" +
+                "contains(@text, 'Allow') or contains(@text, 'ALLOW') or " +
+                "contains(@text, 'While using the app') or contains(@text, 'OK') or " +
+                "contains(@text, 'Yes') or contains(@text, 'Accept') or " +
+                "contains(@resource-id, 'permission_allow_button') or " +
+                "contains(@resource-id, 'android:id/button1')]";
+
+        // Set a very short timeout for this check only (1-2 seconds)
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(2));
+
+        try {
+            // Find all matching elements at once
+            List<WebElement> permissionButtons = driver.findElements(By.xpath(combinedXpath));
+
+            for (WebElement button : permissionButtons) {
                 if (button.isDisplayed()) {
                     button.click();
-                    try {
-                        Thread.sleep(1000);
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                    }
+                    // Brief pause for the next potential popup animation
+                    Thread.sleep(800);
                 }
-            } catch (Exception e) {
-                // Continue trying other resource IDs
             }
+        } catch (Exception e) {
+            // No popup found, move on immediately
+        } finally {
+            // Crucial: Restore original implicit wait (e.g., 10 or 20 seconds from your config)
+            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
         }
     }
     

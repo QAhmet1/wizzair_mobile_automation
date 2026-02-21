@@ -12,22 +12,26 @@ import org.openqa.selenium.WebElement;
 public class HomePage extends BasePage {
 
     // Search button/link
-    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/searchButton")
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/home_search_searchButton")
     @iOSXCUITFindBy(accessibility = "Search Flights")
     private WebElement searchButton;
 
     // Origin airport input
-    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/originInput")
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/home_search_leavingStation")
     @iOSXCUITFindBy(accessibility = "From")
     private WebElement originInput;
 
     // Destination airport input
-    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/destinationInput")
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/home_search_arrivalStation")
     @iOSXCUITFindBy(accessibility = "To")
     private WebElement destinationInput;
 
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/airport_list_searchbar")
+    @iOSXCUITFindBy(accessibility = "search_airport")
+    private WebElement searchInputField;
+
     // Search/Find flights button
-    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/findFlightsButton")
+    @AndroidFindBy(xpath= "//android.widget.TextView[@text=\"Find booking\"]")
     @iOSXCUITFindBy(accessibility = "Find Flights")
     private WebElement findFlightsButton;
 
