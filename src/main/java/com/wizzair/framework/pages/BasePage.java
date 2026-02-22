@@ -8,6 +8,9 @@ import io.appium.java_client.AppiumBy;
 import io.appium.java_client.AppiumDriver;
 import io.appium.java_client.android.AndroidDriver;
 import io.appium.java_client.pagefactory.AppiumFieldDecorator;
+import org.openqa.selenium.Dimension;
+import org.openqa.selenium.Point;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.interactions.PointerInput;
 import org.openqa.selenium.interactions.Sequence;
 import org.openqa.selenium.support.PageFactory;
@@ -36,11 +39,26 @@ public class BasePage {
     }
 
     /**
-     * Click element with explicit wait for visibility and clickability
-     * @param element WebElement to click
+     * Enhanced click method with a retry mechanism to handle StaleElementReferenceException.
+     * Especially useful for dynamic mobile views and bottom sheets.
      */
     protected void click(WebElement element) {
-        WaitStrategy.waitForElementClickable(element, null).click();
+        int attempts = 0;
+        while (attempts < 3) {
+            try {
+                // Re-finding and clicking the element in one go
+                WaitStrategy.waitForElementClickable(element, 15).click();
+                return; // Exit if successful
+            } catch (StaleElementReferenceException e) {
+                System.out.println("Stale element detected on attempt " + (attempts + 1) + ". Retrying...");
+                // Small pause to let the UI stabilize
+                try { Thread.sleep(500); } catch (InterruptedException ignored) {}
+            } catch (Exception e) {
+                // For other exceptions, throw immediately
+                throw e;
+            }
+            attempts++;
+        }
     }
 
     /**
@@ -151,29 +169,57 @@ public class BasePage {
      * Includes English comments as requested.
      */
     public void swipeUp() {
-        String platform = AppConfig.getPlatform().getValue(); // Getting platform from your config
+        Dimension size = driver.manage().window().getSize();
+        int startX = size.width / 2;
+        int startY = (int) (size.height * 0.75);
+        int endY = (int) (size.height * 0.25);
+        performGesture(startX, startY, startX, endY, 500);
+    }
 
-        if (platform.equalsIgnoreCase("Android")) {
-            // Standard W3C Action for Android
-            int width = driver.manage().window().getSize().width;
-            int height = driver.manage().window().getSize().height;
-            int startX = width / 2;
-            int startY = (int) (height * 0.7);
-            int endY = (int) (height * 0.3);
+    public void dragElementUp(WebElement element) {
+        Point loc = element.getLocation(); Dimension size = element.getSize();
+        int startX = loc.getX() + size.getWidth() / 2;
+        int startY = loc.getY() + size.getHeight() / 2;
+        int endY = startY - (int) (size.getHeight() * 0.75);
+        performGesture(startX, startY, startX, endY, 2000);
+    }
 
-            PointerInput finger = new PointerInput(PointerInput.Kind.TOUCH, "finger");
-            Sequence swipe = new Sequence(finger, 1);
-            swipe.addAction(finger.createPointerMove(Duration.ZERO, PointerInput.Origin.viewport(), startX, startY));
-            swipe.addAction(finger.createPointerDown(PointerInput.MouseButton.LEFT.asArg()));
-            swipe.addAction(finger.createPointerMove(Duration.ofMillis(600), PointerInput.Origin.viewport(), startX, endY));
-            swipe.addAction(finger.createPointerUp(PointerInput.MouseButton.LEFT.asArg()));
-            driver.perform(Collections.singletonList(swipe));
-        } else {
-            // iOS specific optimized swipe
-            Map<String, Object> params = new HashMap<>();
-            params.put("direction", "up");
-            driver.executeScript("mobile: swipe", params);
+    private void performGesture(int startX, int startY, int endX, int endY, int durationMs) {
+        PointerInput finger = new PointerInput(PointerInput.Kind.TOUCH, "finger");
+        Sequence gesture = new Sequence(finger, 1);
+
+        gesture.addAction(finger.createPointerMove(Duration.ZERO,
+                PointerInput.Origin.viewport(), startX, startY));
+        gesture.addAction(finger.createPointerDown(PointerInput.MouseButton.LEFT.asArg()));
+        gesture.addAction(finger.createPointerMove(Duration.ofMillis(durationMs),
+                PointerInput.Origin.viewport(), endX, endY));
+        gesture.addAction(finger.createPointerUp(PointerInput.MouseButton.LEFT.asArg()));
+
+        driver.perform(Collections.singletonList(gesture));
+    }
+
+    public void dragElementUpUntilVisible(WebElement elementToDrag, WebElement targetElement) {
+        int maxAttempts = 10; // Safety limit to avoid infinite loops
+
+        for (int i = 0; i < maxAttempts; i++) {
+
+            // Check if target element is visible on screen
+            try {
+                if (targetElement.isDisplayed()) {
+                    return; // Target is visible, stop dragging
+                }
+            } catch (Exception ignored) {
+                // Element not visible or not in viewport yet
+            }
+
+            // Perform upward drag on the given element
+            dragElementUp(elementToDrag);
+
+            // Small delay for UI stabilization
+            try { Thread.sleep(300); } catch (InterruptedException ignored) {}
         }
+
+        throw new RuntimeException("Target element did not become visible after dragging.");
     }
 
     /**
@@ -196,7 +242,7 @@ public class BasePage {
             // Android native scroll - the one that brought us down to 51s!
             ((AndroidDriver) DriverManager.getDriver()).findElement(AppiumBy.androidUIAutomator(
                     "new UiScrollable(new UiSelector().scrollable(true))" +
-                            ".scrollIntoView(new UiSelector().text(\"" + text + "\"))"));
+                            ".scrollIntoView(new UiSelector().text(\"" + text + "\"))")).click();
         } else if (platform == Platform.IOS) {
             // iOS native scroll (XCUITest)
             Map<String, Object> params = new HashMap<>();

@@ -1,16 +1,37 @@
-@payment @webview @e2e
-Feature: Payment Inside a WebView
+Feature: E2E Flight Booking and Payment Validation
 
-  Scenario: Complete payment flow with WebView form
-    Given I proceed to the payment step
-    Then I should see the payment form in a WebView
-    When I fill in the payment form with card number "4111111111111111", cardholder "John Doe", expiry "12/25", and CVV "123"
-    And I submit the payment
-    Then I should return to the native app context
-    And I should see payment confirmation
+  @e2e @negative_test
+  Scenario: Verify payment failure with invalid credit card details
+    # --- Flight Selection ---
+    When I select the first available flight from the list
+    And I select the "Travel Light" fare option
+    And I proceed by clicking the next button
 
-  Scenario: End-to-end payment completion
-    Given I proceed to the payment step
-    When I complete the payment with card number "4111111111111111", cardholder "John Doe", expiry "12/25", and CVV "123"
-    Then I should see payment confirmation
+    # --- Add-ons & Services (Skip Flow) ---
+    And I decline the Wizz Discount Club offer
+    And I select "No" for special assistance
+    And I proceed by clicking the next button
+    And I select a small checked-in bag
+    And I proceed by clicking the next button
+    And I confirm cabin baggage selection
+    And I proceed by clicking the next button
+    And I skip the seat selection process
+    And I proceed by clicking the next button
+    And I proceed to the insurance step
 
+    # --- Insurance ---
+    And I select "No insurance" option
+    And I confirm the insurance selection
+
+    # --- Payment Process ---
+    And I choose "Credit Card" as the payment method
+    And I fill in the card details:
+      | cardNumber       | cardHolder  | expiry | cvc |
+      | 4242424242424242 | Ahmet Demir | 12/28  | 123 |
+    And I click "DONE" to confirm card details
+    And I accept the payment terms and conditions
+    And I click the "PAY" button
+
+    # --- Verification ---
+    Then I should see the "Payment failed" error message
+    And the error description should be displayed
