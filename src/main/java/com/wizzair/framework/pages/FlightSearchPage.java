@@ -18,15 +18,15 @@ import java.util.List;
 public class FlightSearchPage extends BasePage {
 
     @AndroidFindBy(uiAutomator = "new UiSelector().text(\"Fare finder\")")
-    @iOSXCUITFindBy(accessibility = "Fare finder")
+    @iOSXCUITFindBy(accessibility = "")
     private WebElement fareFinderTab;
 
     @AndroidFindBy(uiAutomator = "new UiSelector().text(\"LEAVING FROM\")")
-    @iOSXCUITFindBy(accessibility = "LEAVING FROM")
+    @iOSXCUITFindBy(accessibility = "")
     private WebElement leavingFromField;
 
     @AndroidFindBy(uiAutomator = "new UiSelector().text(\"Search flights\")")
-    @iOSXCUITFindBy(accessibility = "Search flights")
+    @iOSXCUITFindBy(accessibility = "")
     private WebElement searchFlightsButton;
 
     /**

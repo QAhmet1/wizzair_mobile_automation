@@ -115,27 +115,28 @@ public class BookingPage extends BasePage {
     private WebElement insuranceTravel;
 
     @AndroidFindBy(uiAutomator = "new UiSelector().textContains(\"Price change\")")
-    @iOSXCUITFindBy(iOSNsPredicate = "label CONTAINS 'Price change' OR name CONTAINS 'Price change'")
+    @iOSXCUITFindBy(iOSNsPredicate = "")
     private WebElement priceChangeModalTitle;
 
     @AndroidFindBy(uiAutomator = "new UiSelector().text(\"OK\").className(\"android.widget.Button\")")
-    @iOSXCUITFindBy(accessibility = "OK")
+    @iOSXCUITFindBy(accessibility = "")
     private WebElement acceptPriceChangeButton;
 
-    @iOSXCUITFindBy(iOSNsPredicate = "label CONTAINS[c] 'booking' OR name CONTAINS[c] 'booking'")
+
     @AndroidFindBy(uiAutomator = "new UiSelector().textMatches(\"(?i).*booking.*\")")
+    @iOSXCUITFindBy(iOSNsPredicate = "")
     private WebElement findBookingTab;
 
     @AndroidFindBy(uiAutomator = "new UiSelector().text(\"FIND MY BOOKING\")")
-    @iOSXCUITFindBy(accessibility = "FIND MY BOOKING")
+    @iOSXCUITFindBy(accessibility = "")
     private WebElement findMyBookingSection;
 
     @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/last_name_edit_text")
-    @iOSXCUITFindBy(xpath = "//XCUIElementTypeTextField[@name='Last name']")
+    @iOSXCUITFindBy(xpath = "")
     private WebElement lastNameInput;
 
     @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/login_button")
-    @iOSXCUITFindBy(accessibility = "FIND MY BOOKING")
+    @iOSXCUITFindBy(accessibility = "")
     private WebElement findMyBookingBtn;
 
 
