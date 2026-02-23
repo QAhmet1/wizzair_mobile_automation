@@ -1,9 +1,10 @@
 Feature: E2E Flight Booking and Payment Validation
 
-  @e2e @negative_test
+  @e2e @negative_test @price_change
   Scenario: Verify payment failure with invalid credit card details
     # --- Flight Selection ---
     When I select the first available flight from the list
+    And I handle the price change notification if it appears
     And I select the "Travel Light" fare option
     And I proceed by clicking the next button
 

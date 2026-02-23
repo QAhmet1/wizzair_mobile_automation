@@ -114,16 +114,16 @@ public class BookingPage extends BasePage {
     @iOSXCUITFindBy(accessibility = "")
     private WebElement insuranceTravel;
 
-    @AndroidFindBy(id = "changemode")
-    @iOSXCUITFindBy(accessibility = "")
-    private WebElement priceChangeModal;
+    @AndroidFindBy(uiAutomator = "new UiSelector().textContains(\"Price change\")")
+    @iOSXCUITFindBy(iOSNsPredicate = "label CONTAINS 'Price change' OR name CONTAINS 'Price change'")
+    private WebElement priceChangeModalTitle;
 
-    @AndroidFindBy(id = "acceptpricechanged")
-    @iOSXCUITFindBy(accessibility = "")
+    @AndroidFindBy(uiAutomator = "new UiSelector().text(\"OK\").className(\"android.widget.Button\")")
+    @iOSXCUITFindBy(accessibility = "OK")
     private WebElement acceptPriceChangeButton;
 
-    @AndroidFindBy(uiAutomator = "new UiSelector().text(\"Find booking\")")
-    @iOSXCUITFindBy(accessibility = "Find booking") // iOS usually matches text to accessibility ID
+    @iOSXCUITFindBy(iOSNsPredicate = "label CONTAINS[c] 'booking' OR name CONTAINS[c] 'booking'")
+    @AndroidFindBy(uiAutomator = "new UiSelector().textMatches(\"(?i).*booking.*\")")
     private WebElement findBookingTab;
 
     @AndroidFindBy(uiAutomator = "new UiSelector().text(\"FIND MY BOOKING\")")
@@ -236,27 +236,28 @@ public class BookingPage extends BasePage {
         }
     }
 
-
     /**
-     * Check if price change modal is displayed
-     * @return true if modal is visible
-     */
-    public boolean isPriceChangeModalDisplayed() {
-        try {
-            return isDisplayed(priceChangeModal);
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
-    /**
-     * Handle price change modal by accepting the new price
+     * Enhanced price change handler with dynamic text searching.
+     * All explanations are in English as requested.
      */
     public void handlePriceChangeModal() {
-        if (isPriceChangeModalDisplayed()) {
-            click(acceptPriceChangeButton);
-            // Wait for modal to disappear
-            WaitStrategy.waitForElementInvisible(priceChangeModal, 10);
+        try {
+
+            // Wait for the title to appear
+            WaitStrategy.waitForElementVisible((priceChangeModalTitle),5);
+
+            if (priceChangeModalTitle.isDisplayed()) {
+                System.out.println("LOG: Price change detected. Title: " + priceChangeModalTitle.getText());
+
+                // Re-verifying the button before clicking
+                if (acceptPriceChangeButton.isDisplayed()) {
+                    acceptPriceChangeButton.click();
+                    System.out.println("LOG: Clicked Accept/OK on price change modal.");
+                }
+            }
+        } catch (Exception e) {
+            // If the modal doesn't show up within 5 seconds, we assume there is no price change.
+            System.out.println("LOG: No price change modal appeared within the timeout.");
         }
     }
 

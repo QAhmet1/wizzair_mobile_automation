@@ -21,6 +21,10 @@ public class BookingSteps {
         bookingPage.searchFlight("London Luton","Budapest",15);
         bookingPage.clickFirstFlight();
     }
+    @And("I handle the price change notification if it appears")
+    public void iHandleThePriceChangeNotificationIfItAppears() {
+        bookingPage.handlePriceChangeModal();
+    }
 
     @And("I select the {string} fare option")
     public void i_select_fare_option(String fareType) {
