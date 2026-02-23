@@ -54,7 +54,6 @@ WizzAirAutomation/
 
 ### 3. Page Objects (`pages/`)
 - **BasePage**: Common functionality for all pages
-- **HomePage**: Home screen interactions
 - **FlightDetailPage**: Flight details after deep link
 - **FlightSearchPage**: Search results with infinite scroll
 - **BookingPage**: Passenger details and price change handling
@@ -85,7 +84,7 @@ WizzAirAutomation/
 
 ### 1. Clone the Repository
 ```bash
-git clone <repository-url>
+git clone https://github.com/QAhmet1/wizzair_mobile_automation.git
 cd WizzAirAutomation
 ```
 
@@ -182,27 +181,31 @@ mvn test -Dappium.server.port=4724 -Ddevice.udid=NEW_UDID
 
 ## Test Scenarios
 
-The framework includes 5 main test scenarios:
+The framework includes 4 main test scenarios:
 
-### 1. Deep Link + First Launch + Permissions
-- **Feature**: `01_deep_link_permissions.feature`
-- **Tests**: App launch via deep link, permission handling, flight details verification
+1. Deep Link Entry & Permissions (01_deep_link_permissions.feature)
 
-### 2. Flight Search with Infinite Scroll
-- **Feature**: `02_flight_search_infinite_scroll.feature`
-- **Tests**: Flight search, infinite scroll, flight selection
+Objective: Bypassing the home screen to directly access flight details.
 
-### 3. Price Change During Booking
-- **Feature**: `03_price_change_booking.feature`
-- **Tests**: Price change modal handling during booking flow
+Flow: Launch app via deep link → Handle system permission popups → Verify target flight details.
 
-### 4. Payment Inside a WebView
-- **Feature**: `04_payment_webview.feature`
-- **Tests**: WebView context switching, payment form completion, return to native
+2. Flight Selection & Infinite Scroll (02_flight_search_infinite_scroll.feature)
 
-### 5. App Background and Resume
-- **Feature**: `05_app_background_resume.feature`
-- **Tests**: App backgrounding, data preservation after resume
+Objective: Validating list performance and dynamic element loading.
+
+Flow: Access flight list → Perform vertical scroll until target flight is visible → Select flight and proceed.
+
+3. E2E Booking & Price Change Handling (03_payment_webview.feature)
+
+Objective: Managing complex UI transitions and price fluctuations.
+
+Flow: Fill passenger details → Handle "Price Changed" modal if it appears → Switch to WebView for secure payment entry. 
+
+4. App State & Resilience (04_app_background_resume.feature)
+
+Objective: Ensuring data integrity during multitasking.
+
+Flow: Fill partial data → Move app to background (5s) → Resume app → Verify data is preserved.
 
 ## Design Decisions
 
@@ -270,7 +273,7 @@ Configuration:
 
 Generate Allure report:
 ```bash
-mvn allure:report
+rm -rf allure-results && mvn clean test allure:report allure:serve
 ```
 
 ## Troubleshooting
@@ -312,19 +315,15 @@ mvn allure:report
 - [ ] Test data management system
 - [ ] Enhanced reporting with video recording
 
-## Contributing
-
-1. Follow existing code structure and naming conventions
-2. Add comments in English for all public methods
-3. Update configuration file with new properties
-4. Add corresponding feature files for new scenarios
-5. Ensure parallel execution compatibility
-
-## License
-
-[Specify your license here]
+``markdown
+## 🚀 Next Development Stages
+Based on the current stable Android implementation, the next focus areas are:
+- **iOS Implementation**: Populating the empty `@iOSXCUITFindBy` locators once the .app/.ipa files are provided.
+- **Parallel Optimization**: Fine-tuning `systemPort` and `udid` distribution for multi-device execution.
+- **Advanced Failure Analysis**: Integrating automatic Page Source (XML) attachment to Allure reports.
 
 ## Contact
 
-[Your contact information]
+Ahmet Demir
 
+https://www.linkedin.com/in/demirahmet6325/

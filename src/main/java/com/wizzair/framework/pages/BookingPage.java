@@ -1,199 +1,287 @@
 package com.wizzair.framework.pages;
 
+import com.wizzair.framework.utils.ScrollHelper;
 import com.wizzair.framework.utils.WaitStrategy;
+import io.appium.java_client.AppiumBy;
 import io.appium.java_client.pagefactory.AndroidFindBy;
 import io.appium.java_client.pagefactory.iOSXCUITFindBy;
 import org.openqa.selenium.WebElement;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+
+import static com.wizzair.framework.config.AppConfig.getPlatform;
 
 /**
  * Page Object for Booking/Passenger Details page
  * Handles passenger information entry and price change modals
  */
 public class BookingPage extends BasePage {
+    FlightSearchPage flightSearchPage = new FlightSearchPage();
 
-    // Price change modal
-    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/priceChangeModal")
-    @iOSXCUITFindBy(accessibility = "Price Changed")
-    private WebElement priceChangeModal;
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/home_search_leavingStation")
+    @iOSXCUITFindBy(accessibility = "")
+    private WebElement leavingFrom;
 
-    // Accept/Continue button on price change modal
-    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/acceptPriceChange")
-    @iOSXCUITFindBy(accessibility = "Accept")
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/airport_list_searchbar_click")
+    @iOSXCUITFindBy(accessibility = "")
+    private WebElement searchBar;
+
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/airport_list_item_code")
+    @iOSXCUITFindBy(accessibility = "")
+    private WebElement searchResult;
+
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/home_search_arrivalStation")
+    @iOSXCUITFindBy(accessibility = "")
+    private WebElement goingTo;
+
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/home_searchDates_departure")
+    @iOSXCUITFindBy(accessibility = "")
+    private WebElement departureDate;
+
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/home_search_searchButtonText")
+    @iOSXCUITFindBy(accessibility = "")
+    private WebElement searchFlightsBtn;
+
+    @AndroidFindBy(uiAutomator = "new UiSelector().resourceId(\"com.wizzair.WizzAirApp:id/flight_select_journey_normal_price\").instance(0)")
+    @iOSXCUITFindBy(accessibility = "")
+    private WebElement firstFlightPrice;
+
+    @AndroidFindBy(xpath = "//android.widget.TextView[@text=\"Travel Light\"]")
+    @iOSXCUITFindBy(accessibility = "")
+    private WebElement travelLightFare;
+
+    @AndroidFindBy(uiAutomator = "new UiSelector().text(\"show all benefits\")")
+    @iOSXCUITFindBy(accessibility = "")
+    private WebElement showAllBenefits;
+
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/fare_bundle_details_pager_item_select_btn")
+    @iOSXCUITFindBy(accessibility = "")
+    private WebElement selectBasic;
+
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/bookingFlowBottomSheet_nextBtn")
+    @iOSXCUITFindBy(accessibility = "")
+    private WebElement bookingNextButton;
+
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/wdc_accept_conditions_checkbox")
+    @iOSXCUITFindBy(accessibility = "")
+    private WebElement termsAndConditionCheckBox;
+
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/wdc_no_or_back_button")
+    @iOSXCUITFindBy(accessibility = "")
+    private WebElement wdcNoButton;
+
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/passengerAddNameFragment_prm_no_txt")
+    @iOSXCUITFindBy(accessibility = "")
+    private WebElement prmNoSelection;
+
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/baggageCheckedInView_smallCheckedInBaggage")
+    @iOSXCUITFindBy(accessibility = "")
+    private WebElement smallCheckedInBaggage;
+
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/baggageListItemView_textView_cabin")
+    @iOSXCUITFindBy(accessibility = "")
+    private WebElement cabinBagSelection;
+
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/srf_no_seat_title")
+    @iOSXCUITFindBy(accessibility = "")
+    private WebElement noSeatSelection;
+
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/insurance_no_insurance")
+    @iOSXCUITFindBy(accessibility = "")
+    private WebElement noInsuranceOption;
+
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/insurance_doneButtonSticky")
+    @iOSXCUITFindBy(accessibility = "")
+    private WebElement insuranceDoneButton;
+
+    @AndroidFindBy(uiAutomator = "new UiSelector().text(\"NEXT\")")
+    @iOSXCUITFindBy(accessibility = "")
+    private WebElement bookingNextButton1;
+
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/btn_select_date")
+    @iOSXCUITFindBy(accessibility = "")
+    private WebElement okBtnOndatePicker;
+
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/srf_seat_map_title")
+    @iOSXCUITFindBy(accessibility = "")
+    private WebElement chooseYourSeatTitle;
+
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/srf_seat_map_title")
+    @iOSXCUITFindBy(accessibility = "")
+    private WebElement chooseYourSeatLaterTitle;
+
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/insurance_travel")
+    @iOSXCUITFindBy(accessibility = "")
+    private WebElement insuranceTravel;
+
+    @AndroidFindBy(uiAutomator = "new UiSelector().textContains(\"Price change\")")
+    @iOSXCUITFindBy(iOSNsPredicate = "")
+    private WebElement priceChangeModalTitle;
+
+    @AndroidFindBy(uiAutomator = "new UiSelector().text(\"OK\").className(\"android.widget.Button\")")
+    @iOSXCUITFindBy(accessibility = "")
     private WebElement acceptPriceChangeButton;
 
-    // Passenger details form
-    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/passengerForm")
-    @iOSXCUITFindBy(accessibility = "Passenger Form")
-    private WebElement passengerForm;
 
-    // First name input
-    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/firstName")
-    @iOSXCUITFindBy(accessibility = "First Name")
-    private WebElement firstNameInput;
+    @AndroidFindBy(uiAutomator = "new UiSelector().textMatches(\"(?i).*booking.*\")")
+    @iOSXCUITFindBy(iOSNsPredicate = "")
+    private WebElement findBookingTab;
 
-    // Last name input
-    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/lastName")
-    @iOSXCUITFindBy(accessibility = "Last Name")
+    @AndroidFindBy(uiAutomator = "new UiSelector().text(\"FIND MY BOOKING\")")
+    @iOSXCUITFindBy(accessibility = "")
+    private WebElement findMyBookingSection;
+
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/last_name_edit_text")
+    @iOSXCUITFindBy(xpath = "")
     private WebElement lastNameInput;
 
-    // Email input
-    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/email")
-    @iOSXCUITFindBy(accessibility = "Email")
-    private WebElement emailInput;
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/login_button")
+    @iOSXCUITFindBy(accessibility = "")
+    private WebElement findMyBookingBtn;
 
-    // Phone number input
-    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/phone")
-    @iOSXCUITFindBy(accessibility = "Phone")
-    private WebElement phoneInput;
 
-    // Continue to payment button
-    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/continueToPayment")
-    @iOSXCUITFindBy(accessibility = "Continue to Payment")
-    private WebElement continueToPaymentButton;
+
+    public void searchFlight(String leaving, String going, int dayToAdd){
+        click(leavingFrom);
+        ScrollHelper.scrollToText(leaving);
+        click(goingTo);
+        ScrollHelper.scrollToText(going);
+        click(departureDate);
+        selectFutureDate(dayToAdd);
+        click(okBtnOndatePicker);
+        click(searchFlightsBtn);
+    }
+
+    public void selectFirstFlightAndFare() {
+        click(showAllBenefits);
+        click(selectBasic);
+        click(bookingNextButton1); // Continue
+    }
+
+    public void clickFirstFlight() {
+        click(firstFlightPrice);
+    }
+
+
+    public void clickNextButton() {
+        click(bookingNextButton);
+    }
+
+    public void clickTnCBox() {
+        ScrollHelper.dragElementUpUntilVisible(termsAndConditionCheckBox);
+        click(termsAndConditionCheckBox);
+    }
+
+    public void scrollAndClickWdcNo() {
+        ScrollHelper.dragElementUpUntilVisible(wdcNoButton);
+        click(wdcNoButton);
+    }
+
+    public void clickPrmNo() {
+        click(prmNoSelection);
+    }
+
+    public void selectSmallBag() {
+        click(smallCheckedInBaggage);
+    }
+
+    public void confirmCabinBag() {
+        ScrollHelper.dragElementUpUntilVisible(cabinBagSelection);
+        click(cabinBagSelection);
+    }
+
+    public void skipSeatSelection() {
+        ScrollHelper.dragElementUpUntilVisible(noSeatSelection);
+        click(noSeatSelection);
+    }
+
+    public void selectInsuranceOption(String option) {
+        ScrollHelper.dragElementUpUntilVisible(noInsuranceOption);
+        click(noInsuranceOption);
+    }
+
+    public void clickInsuranceDone() {
+        click(insuranceDoneButton);
+    }
 
     /**
-     * Check if price change modal is displayed
-     * @return true if modal is visible
+     * Calculates a date by adding days to today and selects it on the calendar.
+     * Supports both Android and iOS accessibility ID patterns.
+     * @param daysToAdd Number of days to add from current date (e.g., 15)
      */
-    public boolean isPriceChangeModalDisplayed() {
+    public void selectFutureDate(int daysToAdd) {
+        // 1. Calculate the target date
+        LocalDate targetDate = LocalDate.now().plusDays(daysToAdd);
+
+        // 2. Format for Android (matches your inspector: date-2026-03-31)
+        String androidFormat = "date-" + targetDate.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+
+        // 3. Format for iOS (usually just the day number or localized string)
+        String iosFormat = String.valueOf(targetDate.getDayOfMonth());
+
+        String platform = getPlatform().getValue(); // Your framework's platform getter
+
         try {
-            return isDisplayed(priceChangeModal);
+            WebElement dateElement;
+            if (platform.equalsIgnoreCase("android")) {
+                dateElement = driver.findElement(AppiumBy.accessibilityId(androidFormat));
+            } else {
+                // For iOS, if it's not just the day number, you might need a more complex string
+                dateElement = driver.findElement(AppiumBy.accessibilityId(iosFormat));
+            }
+
+            click(dateElement);
         } catch (Exception e) {
-            return false;
+            System.err.println("Target date element not found: " + targetDate.toString());
+            throw e;
         }
     }
 
     /**
-     * Handle price change modal by accepting the new price
+     * Enhanced price change handler with dynamic text searching.
+     * All explanations are in English as requested.
      */
     public void handlePriceChangeModal() {
-        if (isPriceChangeModalDisplayed()) {
-            click(acceptPriceChangeButton);
-            // Wait for modal to disappear
-            WaitStrategy.waitForElementInvisible(priceChangeModal, 10);
+        try {
+
+            // Wait for the title to appear
+            WaitStrategy.waitForElementVisible((priceChangeModalTitle),5);
+
+            if (priceChangeModalTitle.isDisplayed()) {
+                System.out.println("LOG: Price change detected. Title: " + priceChangeModalTitle.getText());
+
+                // Re-verifying the button before clicking
+                if (acceptPriceChangeButton.isDisplayed()) {
+                    acceptPriceChangeButton.click();
+                    System.out.println("LOG: Clicked Accept/OK on price change modal.");
+                }
+            }
+        } catch (Exception e) {
+            // If the modal doesn't show up within 5 seconds, we assume there is no price change.
+            System.out.println("LOG: No price change modal appeared within the timeout.");
         }
     }
 
-    /**
-     * Enter first name
-     * @param firstName First name
-     */
-    public void enterFirstName(String firstName) {
-        click(firstNameInput);
-        sendKeys(firstNameInput, firstName);
+    public void goToFindBooking() {
+        click(findBookingTab);
+        click(findMyBookingSection);
     }
 
-    /**
-     * Enter last name
-     * @param lastName Last name
-     */
     public void enterLastName(String lastName) {
-        click(lastNameInput);
         sendKeys(lastNameInput, lastName);
     }
 
-    /**
-     * Enter email address
-     * @param email Email address
-     */
-    public void enterEmail(String email) {
-        click(emailInput);
-        sendKeys(emailInput, email);
+    public String getEnteredLastName() {
+        // Android uses 'text', iOS often uses 'value'
+        String platform = getPlatform().getValue();
+        return platform.equalsIgnoreCase("android") ?
+                lastNameInput.getAttribute("text") :
+                lastNameInput.getAttribute("value");
     }
 
-    /**
-     * Enter phone number
-     * @param phone Phone number
-     */
-    public void enterPhone(String phone) {
-        click(phoneInput);
-        sendKeys(phoneInput, phone);
-    }
+    public void clickFindBooking() {
+        click(findMyBookingBtn);
 
-    /**
-     * Fill passenger details form
-     * @param firstName First name
-     * @param lastName Last name
-     * @param email Email address
-     * @param phone Phone number
-     */
-    public void fillPassengerDetails(String firstName, String lastName, String email, String phone) {
-        enterFirstName(firstName);
-        enterLastName(lastName);
-        enterEmail(email);
-        enterPhone(phone);
-    }
-
-    /**
-     * Get entered first name value
-     * @return First name text
-     */
-    public String getFirstName() {
-        try {
-            return firstNameInput.getAttribute("text");
-        } catch (Exception e) {
-            return "";
-        }
-    }
-
-    /**
-     * Get entered last name value
-     * @return Last name text
-     */
-    public String getLastName() {
-        try {
-            return lastNameInput.getAttribute("text");
-        } catch (Exception e) {
-            return "";
-        }
-    }
-
-    /**
-     * Get entered email value
-     * @return Email text
-     */
-    public String getEmail() {
-        try {
-            return emailInput.getAttribute("text");
-        } catch (Exception e) {
-            return "";
-        }
-    }
-
-    /**
-     * Verify that passenger details are preserved after app resume
-     * @param expectedFirstName Expected first name
-     * @param expectedLastName Expected last name
-     * @param expectedEmail Expected email
-     * @return true if all values match
-     */
-    public boolean verifyPassengerDetailsPreserved(String expectedFirstName, String expectedLastName, String expectedEmail) {
-        String actualFirstName = getFirstName();
-        String actualLastName = getLastName();
-        String actualEmail = getEmail();
-
-        return actualFirstName.equals(expectedFirstName) &&
-               actualLastName.equals(expectedLastName) &&
-               actualEmail.equals(expectedEmail);
-    }
-
-    /**
-     * Click continue to payment button
-     */
-    public void continueToPayment() {
-        click(continueToPaymentButton);
-    }
-
-    /**
-     * Check if booking page is loaded
-     * @return true if passenger form is visible
-     */
-    public boolean isPageLoaded() {
-        try {
-            return isDisplayed(passengerForm);
-        } catch (Exception e) {
-            return false;
-        }
     }
 }
 

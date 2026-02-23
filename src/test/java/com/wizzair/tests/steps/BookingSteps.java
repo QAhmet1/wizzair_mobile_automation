@@ -1,83 +1,80 @@
 package com.wizzair.tests.steps;
 
 import com.wizzair.framework.pages.BookingPage;
-import io.cucumber.java.en.And;
-import io.cucumber.java.en.Then;
-import io.cucumber.java.en.When;
+import io.cucumber.java.PendingException;
+import io.cucumber.java.en.*;
+import io.cucumber.datatable.DataTable;
 import org.testng.Assert;
 
-/**
- * Step definitions for Price Change During Booking scenario
- */
+import java.util.List;
+import java.util.Map;
+
 public class BookingSteps {
 
-    private BookingPage bookingPage;
+    // Instantiate Page Objects
+    BookingPage bookingPage = new BookingPage();
 
-    public BookingSteps() {
-        bookingPage = new BookingPage();
+
+    @When("I select the first available flight from the list")
+    public void i_select_the_first_flight() {
+        // Select first journey price
+        bookingPage.searchFlight("London Luton","Budapest",15);
+        bookingPage.clickFirstFlight();
     }
-
-    @When("I proceed to the booking page")
-    public void iProceedToTheBookingPage() {
-        Assert.assertTrue(bookingPage.isPageLoaded(), 
-            "Booking page should be loaded");
-    }
-
-    @When("a price change modal appears")
-    public void aPriceChangeModalAppears() {
-        // Price change modal may appear automatically during booking flow
-        // This step documents the expected behavior
-    }
-
-    @Then("I should see the price change modal")
-    public void iShouldSeeThePriceChangeModal() {
-        Assert.assertTrue(bookingPage.isPriceChangeModalDisplayed(),
-            "Price change modal should be displayed");
-    }
-
-    @When("I accept the price change")
-    public void iAcceptThePriceChange() {
+    @And("I handle the price change notification if it appears")
+    public void iHandleThePriceChangeNotificationIfItAppears() {
         bookingPage.handlePriceChangeModal();
     }
 
-    @Then("the booking flow should continue")
-    public void theBookingFlowShouldContinue() {
-        // Verify that we can still interact with booking page after handling modal
-        Assert.assertTrue(bookingPage.isPageLoaded(),
-            "Booking page should still be accessible after handling price change");
+    @And("I select the {string} fare option")
+    public void i_select_fare_option(String fareType) {
+        bookingPage.selectFirstFlightAndFare();
     }
 
-    @When("I enter passenger details:")
-    public void iEnterPassengerDetails(io.cucumber.datatable.DataTable dataTable) {
-        var details = dataTable.asMap(String.class, String.class);
-        bookingPage.fillPassengerDetails(
-            details.get("firstName"),
-            details.get("lastName"),
-            details.get("email"),
-            details.get("phone")
-        );
+    @And("I proceed by clicking the next button")
+    public void i_proceed_by_clicking_next() {
+        bookingPage.clickNextButton();
     }
 
-    @And("I enter first name {string}, last name {string}, email {string}, and phone {string}")
-    public void iEnterPassengerDetails(String firstName, String lastName, String email, String phone) {
-        bookingPage.fillPassengerDetails(firstName, lastName, email, phone);
+    @And("I decline the Wizz Discount Club offer")
+    public void i_decline_wdc() {
+        bookingPage.clickTnCBox();
+        bookingPage.scrollAndClickWdcNo();
+
     }
 
-    @Then("I should see the entered passenger details preserved")
-    public void iShouldSeeTheEnteredPassengerDetailsPreserved(io.cucumber.datatable.DataTable dataTable) {
-        var details = dataTable.asMap(String.class, String.class);
-        boolean preserved = bookingPage.verifyPassengerDetailsPreserved(
-            details.get("firstName"),
-            details.get("lastName"),
-            details.get("email")
-        );
-        Assert.assertTrue(preserved,
-            "Passenger details should be preserved after app resume");
+    @And("I select {string} for special assistance")
+    public void i_select_prm_option(String option) {
+        bookingPage.clickPrmNo();
     }
 
-    @And("I continue to payment")
-    public void iContinueToPayment() {
-        bookingPage.continueToPayment();
+    @And("I select a small checked-in bag")
+    public void i_select_small_bag() {
+        bookingPage.selectSmallBag();
+    }
+
+    @And("I confirm cabin baggage selection")
+    public void i_confirm_cabin_bag() {
+        bookingPage.confirmCabinBag();
+    }
+
+    @And("I skip the seat selection process")
+    public void i_skip_seats() {
+        bookingPage.skipSeatSelection();
+    }
+
+    @And("I proceed to the insurance step")
+    public void i_proceed_to_insurance() {
+        bookingPage.clickNextButton();
+    }
+
+    @And("I select {string} option")
+    public void i_select_insurance_option(String option) {
+        bookingPage.selectInsuranceOption(option);
+    }
+
+    @And("I confirm the insurance selection")
+    public void i_confirm_insurance() {
+        bookingPage.clickInsuranceDone();
     }
 }
-

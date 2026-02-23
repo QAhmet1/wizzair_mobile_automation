@@ -2,13 +2,24 @@ package com.wizzair.framework.pages;
 
 import com.wizzair.framework.config.AppConfig;
 import com.wizzair.framework.drivers.DriverManager;
+import com.wizzair.framework.enums.Platform;
+import com.wizzair.framework.utils.AppStateManager;
 import com.wizzair.framework.utils.WaitStrategy;
+import io.appium.java_client.AppiumBy;
 import io.appium.java_client.AppiumDriver;
+import io.appium.java_client.InteractsWithApps;
+import io.appium.java_client.android.AndroidDriver;
 import io.appium.java_client.pagefactory.AppiumFieldDecorator;
+import org.openqa.selenium.Dimension;
+import org.openqa.selenium.Point;
+import org.openqa.selenium.StaleElementReferenceException;
+import org.openqa.selenium.interactions.PointerInput;
+import org.openqa.selenium.interactions.Sequence;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.openqa.selenium.WebElement;
 import java.time.Duration;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -30,11 +41,26 @@ public class BasePage {
     }
 
     /**
-     * Click element with explicit wait for visibility and clickability
-     * @param element WebElement to click
+     * Enhanced click method with a retry mechanism to handle StaleElementReferenceException.
+     * Especially useful for dynamic mobile views and bottom sheets.
      */
     protected void click(WebElement element) {
-        WaitStrategy.waitForElementClickable(element, null).click();
+        int attempts = 0;
+        while (attempts < 3) {
+            try {
+                // Re-finding and clicking the element in one go
+                WaitStrategy.waitForElementClickable(element, 15).click();
+                return; // Exit if successful
+            } catch (StaleElementReferenceException e) {
+                System.out.println("Stale element detected on attempt " + (attempts + 1) + ". Retrying...");
+                // Small pause to let the UI stabilize
+                try { Thread.sleep(500); } catch (InterruptedException ignored) {}
+            } catch (Exception e) {
+                // For other exceptions, throw immediately
+                throw e;
+            }
+            attempts++;
+        }
     }
 
     /**
@@ -131,12 +157,23 @@ public class BasePage {
     }
 
     /**
-     * Open flight deep link by flight number
-     * @param flightNumber Flight number (e.g., W61234)
+     * Finds an element dynamically based on text/label for cross-platform support.
      */
-    public void openFlightDeepLinkByNumber(String flightNumber) {
-        String baseUrl = AppConfig.getDeepLinkBaseUrl();
-        String url = String.format("%s/en-gb/flights/%s", baseUrl, flightNumber);
-        openDeepLink(url);
+    public WebElement getElementByText(String text) {
+        String platform = AppConfig.getPlatform().getValue();
+        if (platform.equalsIgnoreCase("Android")) {
+            return driver.findElement(AppiumBy.androidUIAutomator("new UiSelector().text(\"" + text + "\")"));
+        } else {
+            return driver.findElement(AppiumBy.iOSNsPredicateString("label == '" + text + "' OR name == '" + text + "'"));
+        }
+    }
+
+    /**
+     * This method resides in your BasePage (or a Utility class).
+     * It uses the 'InteractsWithApps' interface which is standard for AppiumDriver.
+     */
+    public void sendAppToBackground(int seconds) {
+        // We cast the driver to InteractsWithApps to access mobile-specific app lifecycle methods
+        AppStateManager.sendAppToBackground(seconds);
     }
 }

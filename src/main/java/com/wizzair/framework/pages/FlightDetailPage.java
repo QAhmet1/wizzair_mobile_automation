@@ -15,37 +15,37 @@ public class FlightDetailPage extends BasePage {
 
     // Flight number display
     @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/toolbar_title")
-    @iOSXCUITFindBy(accessibility = "Flight Number")
+    @iOSXCUITFindBy(accessibility = "")
     private WebElement toolbarTitle;
 
     @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/toolbar_subtitle")
-    @iOSXCUITFindBy(accessibility = "Flight Number")
+    @iOSXCUITFindBy(accessibility = "")
     private WebElement toolbarSubtitle;
 
 
     // Departure city/airport
     @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/departureCity")
-    @iOSXCUITFindBy(accessibility = "Departure City")
+    @iOSXCUITFindBy(accessibility = "")
     private WebElement departureCity;
 
     // Arrival city/airport
     @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/arrivalCity")
-    @iOSXCUITFindBy(accessibility = "Arrival City")
+    @iOSXCUITFindBy(accessibility = "")
     private WebElement arrivalCity;
 
     // Flight date/time info
     @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/date")
-    @iOSXCUITFindBy(accessibility = "Flight Date")
+    @iOSXCUITFindBy(accessibility = "")
     private WebElement flightDateInfo;
 
     // Price elements
     @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/price")
-    @iOSXCUITFindBy(accessibility = "Price")
+    @iOSXCUITFindBy(accessibility = "")
     private List<WebElement> prices;
 
     // Basic bundle option
     @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/basicBundle")
-    @iOSXCUITFindBy(accessibility = "BASIC")
+    @iOSXCUITFindBy(accessibility = "")
     private WebElement basicBundleOption;
 
     // Select/Continue button

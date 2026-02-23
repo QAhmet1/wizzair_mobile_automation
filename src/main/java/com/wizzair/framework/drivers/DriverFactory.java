@@ -73,6 +73,9 @@ public class DriverFactory {
             caps.setCapability("appium:uiautomator2ServerInstallTimeout", 
                 AppConfig.getUiautomator2ServerInstallTimeout());
             caps.setCapability("appium:adbExecTimeout", AppConfig.getAdbExecTimeout());
+            // Force the app to start from the beginning
+            caps.setCapability("appium:forceAppLaunch", true);
+            caps.setCapability("appium:shouldTerminateApp", true);
             
             // Optional: Set app path if provided
             String appPath = AppConfig.getAppPath();

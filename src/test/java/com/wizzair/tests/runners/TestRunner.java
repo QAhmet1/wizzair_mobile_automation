@@ -28,7 +28,7 @@ public class TestRunner extends AbstractTestNGCucumberTests {
      * Added @DataProvider annotation to fix TestNGException
      */
     @Override
-    @DataProvider(parallel = false) // Bu notasyonu eklemek zorunludur
+    @DataProvider(parallel = false)
     public Object[][] scenarios() {
         return super.scenarios();
     }
