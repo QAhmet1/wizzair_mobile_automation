@@ -157,74 +157,6 @@ public class BasePage {
     }
 
     /**
-     * Open flight deep link by flight number
-     * @param flightNumber Flight number (e.g., W61234)
-     */
-    public void openFlightDeepLinkByNumber(String flightNumber) {
-        String baseUrl = AppConfig.getDeepLinkBaseUrl();
-        String url = String.format("%s/en-gb/flights/%s", baseUrl, flightNumber);
-        openDeepLink(url);
-    }
-
-    /**
-     * Generic vertical swipe that works for both Android and iOS.
-     * Includes English comments as requested.
-     */
-    public void swipeUp() {
-        Dimension size = driver.manage().window().getSize();
-        int startX = size.width / 2;
-        int startY = (int) (size.height * 0.75);
-        int endY = (int) (size.height * 0.25);
-        performGesture(startX, startY, startX, endY, 500);
-    }
-
-    public void dragElementUp(WebElement element) {
-        Point loc = element.getLocation(); Dimension size = element.getSize();
-        int startX = loc.getX() + size.getWidth() / 2;
-        int startY = loc.getY() + size.getHeight() / 2;
-        int endY = startY - (int) (size.getHeight() * 0.75);
-        performGesture(startX, startY, startX, endY, 2000);
-    }
-
-    private void performGesture(int startX, int startY, int endX, int endY, int durationMs) {
-        PointerInput finger = new PointerInput(PointerInput.Kind.TOUCH, "finger");
-        Sequence gesture = new Sequence(finger, 1);
-
-        gesture.addAction(finger.createPointerMove(Duration.ZERO,
-                PointerInput.Origin.viewport(), startX, startY));
-        gesture.addAction(finger.createPointerDown(PointerInput.MouseButton.LEFT.asArg()));
-        gesture.addAction(finger.createPointerMove(Duration.ofMillis(durationMs),
-                PointerInput.Origin.viewport(), endX, endY));
-        gesture.addAction(finger.createPointerUp(PointerInput.MouseButton.LEFT.asArg()));
-
-        driver.perform(Collections.singletonList(gesture));
-    }
-
-    public void dragElementUpUntilVisible(WebElement elementToDrag, WebElement targetElement) {
-        int maxAttempts = 10; // Safety limit to avoid infinite loops
-
-        for (int i = 0; i < maxAttempts; i++) {
-
-            // Check if target element is visible on screen
-            try {
-                if (targetElement.isDisplayed()) {
-                    return; // Target is visible, stop dragging
-                }
-            } catch (Exception ignored) {
-                // Element not visible or not in viewport yet
-            }
-
-            // Perform upward drag on the given element
-            dragElementUp(elementToDrag);
-
-            // Small delay for UI stabilization
-            try { Thread.sleep(300); } catch (InterruptedException ignored) {}
-        }
-
-        throw new RuntimeException("Target element did not become visible after dragging.");
-    }
-
-    /**
      * Finds an element dynamically based on text/label for cross-platform support.
      */
     public WebElement getElementByText(String text) {
@@ -236,31 +168,12 @@ public class BasePage {
         }
     }
 
-    public void scrollToElement(String text) {
-        // Android native scrolling is much faster than manual swipe sequences
-        Platform platform = AppConfig.getPlatform();
-
-        if (platform == Platform.ANDROID) {
-            // Android native scroll - the one that brought us down to 51s!
-            ((AndroidDriver) DriverManager.getDriver()).findElement(AppiumBy.androidUIAutomator(
-                    "new UiScrollable(new UiSelector().scrollable(true))" +
-                            ".scrollIntoView(new UiSelector().text(\"" + text + "\"))")).click();
-        } else if (platform == Platform.IOS) {
-            // iOS native scroll (XCUITest)
-            Map<String, Object> params = new HashMap<>();
-            params.put("predicateString", "label == '" + text + "'");
-            params.put("direction", "down");
-            DriverManager.getDriver().executeScript("mobile: scroll", params);
-        }
-    }
-
     /**
      * This method resides in your BasePage (or a Utility class).
      * It uses the 'InteractsWithApps' interface which is standard for AppiumDriver.
      */
     public void sendAppToBackground(int seconds) {
         // We cast the driver to InteractsWithApps to access mobile-specific app lifecycle methods
-//        ((InteractsWithApps) driver).runAppInBackground(Duration.ofSeconds(seconds));
         AppStateManager.sendAppToBackground(seconds);
     }
 }

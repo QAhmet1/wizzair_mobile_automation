@@ -1,5 +1,6 @@
 package com.wizzair.framework.pages;
 
+import com.wizzair.framework.utils.ScrollHelper;
 import com.wizzair.framework.utils.WaitStrategy;
 import io.appium.java_client.AppiumBy;
 import io.appium.java_client.pagefactory.AndroidFindBy;
@@ -192,10 +193,17 @@ public class BookingPage extends BasePage {
 
 
 
-
-    /*
-     * Business Methods
-     */
+    public void searchFlight(String leaving, String going, int dayToAdd){
+        click(leavingFrom);
+        ScrollHelper.scrollToText(leaving);
+//        flightSearchPage.scrollToElement(leaving);
+        click(goingTo);
+        ScrollHelper.scrollToText(going);
+        click(departureDate);
+        selectFutureDate(dayToAdd);
+        click(okBtnOndatePicker);
+        click(searchFlightsBtn);
+    }
 
     public void selectFirstFlightAndFare() {
         click(showAllBenefits);
@@ -213,12 +221,12 @@ public class BookingPage extends BasePage {
     }
 
     public void clickTnCBox() {
-        swipeUp();
+        ScrollHelper.dragElementUpUntilVisible(termsAndConditionCheckBox);
         click(termsAndConditionCheckBox);
     }
 
     public void scrollAndClickWdcNo() {
-        swipeUp();
+        ScrollHelper.dragElementUpUntilVisible(wdcNoButton);
         click(wdcNoButton);
     }
 
@@ -231,39 +239,26 @@ public class BookingPage extends BasePage {
     }
 
     public void confirmCabinBag() {
-        swipeUp();
+        ScrollHelper.dragElementUpUntilVisible(cabinBagSelection);
         click(cabinBagSelection);
     }
 
     public void skipSeatSelection() {
-        swipeUp();
-        dragElementUpUntilVisible(chooseYourSeatTitle,noSeatSelection);
+        ScrollHelper.dragElementUpUntilVisible(noSeatSelection);
         click(noSeatSelection);
     }
 
     public void selectInsuranceOption(String option) {
-        swipeUp();
-        dragElementUpUntilVisible(insuranceTravel,noInsuranceOption);
+        ScrollHelper.dragElementUpUntilVisible(noInsuranceOption);
         click(noInsuranceOption);
     }
 
     public void clickInsuranceDone() {
-
         click(insuranceDoneButton);
     }
 
     public void selectCreditCard() {
         click(creditCardOption);
-    }
-    public void searchFlight(String leaving, String going, int dayToAdd){
-        click(leavingFrom);
-        flightSearchPage.scrollToElement(leaving);
-        click(goingTo);
-        flightSearchPage.scrollToElement(going);
-        click(departureDate);
-        selectFutureDate(dayToAdd);
-        click(okBtnOndatePicker);
-        click(searchFlightsBtn);
     }
 
     public void enterPaymentDetails(String cardNo, String holder, String expiry, String cvc) {
@@ -278,8 +273,7 @@ public class BookingPage extends BasePage {
     }
 
     public void tickTermsCheckbox() {
-        swipeUp();
-        dragElementUpUntilVisible(creditCardOption,termsCheckbox);
+        ScrollHelper.dragElementUpUntilVisible(termsCheckbox);
         click(termsCheckbox);
     }
 
@@ -288,7 +282,6 @@ public class BookingPage extends BasePage {
     }
 
     public void verifyPaymentFailedText(String expectedText) {
-        // Asserting visibility of the header
         isDisplayed(paymentFailedHeader);
     }
 
@@ -375,136 +368,5 @@ public class BookingPage extends BasePage {
         click(findMyBookingBtn);
 
     }
-
-
-//    /**
-//     * Enter first name
-//     * @param firstName First name
-//     */
-//    public void enterFirstName(String firstName) {
-//        click(firstNameInput);
-//        sendKeys(firstNameInput, firstName);
-//    }
-//
-//    /**
-//     * Enter last name
-//     * @param lastName Last name
-//     */
-//    public void enterLastName(String lastName) {
-//        click(lastNameInput);
-//        sendKeys(lastNameInput, lastName);
-//    }
-//
-//    /**
-//     * Enter email address
-//     * @param email Email address
-//     */
-//    public void enterEmail(String email) {
-//        click(emailInput);
-//        sendKeys(emailInput, email);
-//    }
-//
-//    /**
-//     * Enter phone number
-//     * @param phone Phone number
-//     */
-//    public void enterPhone(String phone) {
-//        click(phoneInput);
-//        sendKeys(phoneInput, phone);
-//    }
-//
-//    /**
-//     * Fill passenger details form
-//     * @param firstName First name
-//     * @param lastName Last name
-//     * @param email Email address
-//     * @param phone Phone number
-//     */
-//    public void fillPassengerDetails(String firstName, String lastName, String email, String phone) {
-//        enterFirstName(firstName);
-//        enterLastName(lastName);
-//        enterEmail(email);
-//        enterPhone(phone);
-//    }
-//
-//    /**
-//     * Get entered first name value
-//     * @return First name text
-//     */
-//    public String getFirstName() {
-//        try {
-//            return firstNameInput.getAttribute("text");
-//        } catch (Exception e) {
-//            return "";
-//        }
-//    }
-//
-//    /**
-//     * Get entered last name value
-//     * @return Last name text
-//     */
-//    public String getLastName() {
-//        try {
-//            return lastNameInput.getAttribute("text");
-//        } catch (Exception e) {
-//            return "";
-//        }
-//    }
-//
-//    /**
-//     * Get entered email value
-//     * @return Email text
-//     */
-//    public String getEmail() {
-//        try {
-//            return emailInput.getAttribute("text");
-//        } catch (Exception e) {
-//            return "";
-//        }
-//    }
-//
-//    /**
-//     * Verify that passenger details are preserved after app resume
-//     * @param expectedFirstName Expected first name
-//     * @param expectedLastName Expected last name
-//     * @param expectedEmail Expected email
-//     * @return true if all values match
-//     */
-//    public boolean verifyPassengerDetailsPreserved(String expectedFirstName, String expectedLastName, String expectedEmail) {
-//        String actualFirstName = getFirstName();
-//        String actualLastName = getLastName();
-//        String actualEmail = getEmail();
-//
-//        return actualFirstName.equals(expectedFirstName) &&
-//               actualLastName.equals(expectedLastName) &&
-//               actualEmail.equals(expectedEmail);
-//    }
-//
-//    /**
-//     * Click continue to payment button
-//     */
-//    public void continueToPayment() {
-//        click(continueToPaymentButton);
-//    }
-//
-    /**
-     * Check if booking page is loaded
-     * @return true if passenger form is visible
-     */
-//    public boolean isPageLoaded() {
-//        try {
-//            return isDisplayed(passengerForm);
-//        } catch (Exception e) {
-//            return false;
-//        }
-//    }
-
-    // Dummy methods to satisfy AppStateSteps compiler errors
-    public boolean isPageLoaded() { return true; }
-    public void fillPassengerDetails(String f, String l, String e, String p) {}
-    public boolean verifyPassengerDetailsPreserved(String f, String l, String e) { return true; }
-    public String getFirstName() { return ""; }
-    public String getLastName() { return ""; }
-    public String getEmail() { return ""; }
 }
 

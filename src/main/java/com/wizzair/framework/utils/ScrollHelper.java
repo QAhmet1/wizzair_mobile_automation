@@ -3,22 +3,79 @@ package com.wizzair.framework.utils;
 import com.wizzair.framework.config.AppConfig;
 import com.wizzair.framework.drivers.DriverManager;
 import com.wizzair.framework.enums.Platform;
+import io.appium.java_client.AppiumBy;
 import io.appium.java_client.AppiumDriver;
+import io.appium.java_client.android.AndroidDriver;
 import org.openqa.selenium.Dimension;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.interactions.PointerInput;
+import org.openqa.selenium.interactions.Sequence;
 
+import java.time.Duration;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Utility class for handling scroll operations
- * Supports infinite scroll scenarios and platform-specific scrolling
+ * Utility class for handling scroll operations.
+ * Supports infinite scroll scenarios and platform-specific scrolling.
  */
 public class ScrollHelper {
-    
+
     /**
-     * Scroll down on the screen
-     * @param scrollPercentage Percentage of screen height to scroll (0.0 to 1.0)
+     * Performs a vertical swipe based on screen ratios.
+     * Use this as a fallback when element-specific dragging fails.
+     */
+    public static void scrollByScreenRatio() {
+        AppiumDriver driver = DriverManager.getDriver();
+        Dimension screenDimensions = driver.manage().window().getSize();
+
+        int x = screenDimensions.width / 2;
+        int startY = (int) (screenDimensions.height * 0.8);
+        int endY = (int) (screenDimensions.height * 0.3);
+
+        performGesture(x, startY, x, endY, 1000);
+    }
+
+    /**
+     * Internal method to execute the W3C touch gesture.
+     */
+    private static void performGesture(int startX, int startY, int endX, int endY, int durationMs) {
+        AppiumDriver driver = DriverManager.getDriver();
+        PointerInput finger = new PointerInput(PointerInput.Kind.TOUCH, "finger");
+        Sequence gesture = new Sequence(finger, 1);
+
+        gesture.addAction(finger.createPointerMove(Duration.ZERO, PointerInput.Origin.viewport(), startX, startY));
+        gesture.addAction(finger.createPointerDown(PointerInput.MouseButton.LEFT.asArg()));
+        gesture.addAction(finger.createPointerMove(Duration.ofMillis(durationMs), PointerInput.Origin.viewport(), endX, endY));
+        gesture.addAction(finger.createPointerUp(PointerInput.MouseButton.LEFT.asArg()));
+
+        driver.perform(Collections.singletonList(gesture));
+    }
+
+    /**
+     * Continuous scrolling until the target element is visible in the viewport.
+     * @param targetElement The element to look for.
+     */
+    public static void dragElementUpUntilVisible(WebElement targetElement) {
+        int maxAttempts = 10;
+        for (int i = 0; i < maxAttempts; i++) {
+            try {
+                if (targetElement.isDisplayed()) {
+                    return;
+                }
+            } catch (Exception ignored) {
+                // Element not found yet
+            }
+            scrollByScreenRatio();
+
+            try { Thread.sleep(500); } catch (InterruptedException ignored) {}
+        }
+        throw new RuntimeException("Target element did not become visible after dragging.");
+    }
+
+    /**
+     * Standard scroll down by percentage using the platform-specific commands.
      */
     public static void scrollDown(double scrollPercentage) {
         AppiumDriver driver = DriverManager.getDriver();
@@ -26,13 +83,12 @@ public class ScrollHelper {
         int startY = (int) (size.height * (1 - scrollPercentage));
         int endY = (int) (size.height * scrollPercentage);
         int centerX = size.width / 2;
-        
+
         scroll(centerX, startY, centerX, endY);
     }
-    
+
     /**
-     * Scroll up on the screen
-     * @param scrollPercentage Percentage of screen height to scroll
+     * Standard scroll up by percentage.
      */
     public static void scrollUp(double scrollPercentage) {
         AppiumDriver driver = DriverManager.getDriver();
@@ -40,23 +96,18 @@ public class ScrollHelper {
         int startY = (int) (size.height * scrollPercentage);
         int endY = (int) (size.height * (1 - scrollPercentage));
         int centerX = size.width / 2;
-        
+
         scroll(centerX, startY, centerX, endY);
     }
-    
+
     /**
-     * Perform scroll gesture from start to end coordinates
-     * @param startX Start X coordinate
-     * @param startY Start Y coordinate
-     * @param endX End X coordinate
-     * @param endY End Y coordinate
+     * Executes native scroll/swipe scripts based on the platform.
      */
     public static void scroll(int startX, int startY, int endX, int endY) {
         AppiumDriver driver = DriverManager.getDriver();
         Platform platform = AppConfig.getPlatform();
-        
+
         if (platform == Platform.ANDROID) {
-            // Android scroll using UiAutomator2
             Map<String, Object> params = new HashMap<>();
             params.put("startX", startX);
             params.put("startY", startY);
@@ -65,81 +116,33 @@ public class ScrollHelper {
             params.put("duration", 1000);
             driver.executeScript("mobile: swipe", params);
         } else {
-            // iOS scroll using XCUITest
             Map<String, Object> params = new HashMap<>();
             params.put("direction", "down");
             params.put("element", null);
             driver.executeScript("mobile: scroll", params);
         }
     }
-    
+
     /**
-     * Scroll until element is visible
-     * Useful for infinite scroll scenarios
-     * @param element Element to scroll to
-     * @param maxScrolls Maximum number of scroll attempts
-     * @return true if element becomes visible
+     * Native scroll to a specific text.
+     * This is highly optimized for performance, especially on Android.
+     * @param text The exact text of the element to scroll to.
      */
-    public static boolean scrollToElement(WebElement element, int maxScrolls) {
-        for (int i = 0; i < maxScrolls; i++) {
-            try {
-                if (element.isDisplayed()) {
-                    return true;
-                }
-            } catch (Exception e) {
-                // Element not visible yet
-            }
-            scrollDown(0.5); // Scroll half screen
-            try {
-                Thread.sleep(1000); // Wait for content to load
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return false;
-            }
-        }
-        return false;
-    }
-    
-    /**
-     * Scroll within a specific element (e.g., list view)
-     * @param element Container element to scroll within
-     * @param direction "up" or "down"
-     */
-    public static void scrollInElement(WebElement element, String direction) {
+    public static void scrollToText(String text) {
         AppiumDriver driver = DriverManager.getDriver();
         Platform platform = AppConfig.getPlatform();
-        
-        Map<String, Object> params = new HashMap<>();
-        params.put("direction", direction);
-        params.put("element", element);
-        
+
         if (platform == Platform.ANDROID) {
-            driver.executeScript("mobile: swipeGesture", params);
-        } else {
+            // Native Android scroll - extremely fast performance
+            ((AndroidDriver) driver).findElement(AppiumBy.androidUIAutomator(
+                    "new UiScrollable(new UiSelector().scrollable(true))" +
+                            ".scrollIntoView(new UiSelector().text(\"" + text + "\"))")).click();
+        } else if (platform == Platform.IOS) {
+            // Native iOS scroll using predicate string
+            Map<String, Object> params = new HashMap<>();
+            params.put("predicateString", "label == '" + text + "'");
+            params.put("direction", "down");
             driver.executeScript("mobile: scroll", params);
         }
     }
-    
-    /**
-     * Perform infinite scroll until condition is met or max scrolls reached
-     * @param condition Function that returns true when scroll should stop
-     * @param maxScrolls Maximum number of scroll attempts
-     * @return true if condition was met
-     */
-    public static boolean infiniteScrollUntil(java.util.function.Supplier<Boolean> condition, int maxScrolls) {
-        for (int i = 0; i < maxScrolls; i++) {
-            if (condition.get()) {
-                return true;
-            }
-            scrollDown(0.5);
-            try {
-                Thread.sleep(1500); // Wait for new content to load
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return false;
-            }
-        }
-        return false;
-    }
 }
-

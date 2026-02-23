@@ -2,6 +2,7 @@ package com.wizzair.tests.steps;
 
 import com.wizzair.framework.pages.FlightSearchPage;
 import com.wizzair.framework.pages.HomePage;
+import com.wizzair.framework.utils.ScrollHelper;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -36,7 +37,7 @@ public class FlightSearchSteps {
          * Executes the infinite scroll logic until the target city element is found.
          * Uses the cross-platform swipeUp() method from BasePage.
          */
-        flightSearchPage.scrollToElement(targetCity);
+        ScrollHelper.scrollToText(targetCity);
     }
 
     @Then("I should verify that {string} is visible on the list")
@@ -45,6 +46,9 @@ public class FlightSearchSteps {
          * The verification is handled during the scroll loop via isDisplayed().
          * If the loop finishes without finding the city, it throws a RuntimeException.
          */
-        System.out.println("Successfully verified: " + expectedCity + " is now visible to the user.");
+        Assert.assertTrue(flightSearchPage.getElementByText(expectedCity).isDisplayed(),
+                "ERROR: The city [" + expectedCity + "] was not visible on the list after scrolling!");
+
+        System.out.println("LOG: Successfully verified that " + expectedCity + " is visible.");
     }
 }

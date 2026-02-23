@@ -37,36 +37,7 @@ public class FlightSearchPage extends BasePage {
         fareFinderTab.click();
         leavingFromField.click();
 
-        // Select departure city from the list dynamically
-        getElementByText(departureCity).click();
-
-        searchFlightsButton.click();
-    }
-
-    /**
-     * Performs infinite scroll until the destination city is found and verified.
-     * @param targetCity "Larnaca"
-     */
-    public void scrollUntilDestinationFound(String targetCity) {
-        boolean isFound = false;
-        int maxScrolls = 20;
-
-        for (int i = 0; i < maxScrolls; i++) {
-            try {
-                WebElement cityElement = getElementByText(targetCity);
-                if (cityElement.isDisplayed()) {
-                    System.out.println("Verified: " + targetCity + " is visible.");
-                    // Optional: cityElement.click(); // If you want to select it
-                    isFound = true;
-                    break;
-                }
-            } catch (Exception e) {
-                swipeUp(); // Performs platform-specific swipe
-            }
-        }
-
-        if (!isFound) {
-            throw new RuntimeException("Target city " + targetCity + " not found after scrolling.");
-        }
+        // Locate the city from the list dynamically
+        getElementByText(departureCity);
     }
 }
