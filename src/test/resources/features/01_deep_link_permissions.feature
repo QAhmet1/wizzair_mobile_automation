@@ -6,11 +6,6 @@ Feature: Deep Link + First Launch + Permissions
     And I handle all system permission popups
     Then I should see the flight details screen for "LTN - BUD"
 
-#  Scenario: Launch app with flight deep link by route and date
-#    Given I launch the app with flight deep link from "LTN" to "BUD" on "2026-06-15"
-#    And I handle all system permission popups
-#    Then I should see departure city "LTN" and arrival city "BUD"
-
   Scenario: Launch app with flight deep link by route and date
     Given I launch the app with flight deep link from "LTN" to "BUD" on "2026-06-15"
     And I handle all system permission popups
