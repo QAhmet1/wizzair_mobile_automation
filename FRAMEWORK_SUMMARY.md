@@ -15,7 +15,6 @@
 
 ### 3. Page Object Model ✓
 - **BasePage.java**: Common functionality (click, sendKeys, deep link handling)
-- **HomePage.java**: Home screen interactions
 - **FlightDetailPage.java**: Flight details after deep link
 - **FlightSearchPage.java**: Search results with infinite scroll support
 - **BookingPage.java**: Passenger details and price change modal handling
@@ -132,32 +131,4 @@ WizzAirAutomation/
 4. **Page Object Model**: Maintainable and reusable
 5. **Utility Classes**: Reusable functionality
 6. **BDD Approach**: Business-readable scenarios
-
-## Next Steps for Implementation
-
-1. **Update Locator IDs**: Replace placeholder IDs with actual app element IDs
-   - Use Appium Inspector or UI Automator Viewer (Android) / Xcode (iOS)
-   - Update `@AndroidFindBy` and `@iOSXCUITFindBy` annotations
-
-2. **Customize Permission Handler**: Update button texts for your app's permission dialogs
-   - Modify `PermissionHandler.java` with actual button texts
-
-3. **Update WebView Selectors**: Replace generic CSS selectors with actual payment form selectors
-   - Inspect WebView using Chrome DevTools
-   - Update selectors in `PaymentPage.java`
-
-4. **Test Data**: Create test data files if needed
-   - Add test data in `src/test/resources/testdata/`
-
-5. **CI/CD Integration**: Set up continuous integration
-   - Configure Jenkins/GitHub Actions
-   - Set up device farms (Sauce Labs, BrowserStack)
-
-## Notes
-
-- Framework is ready for use once locator IDs are updated
-- All code comments are in English as requested
-- Framework supports both real devices and emulators/simulators
-- Parallel execution is configured and ready
-- Screenshot capture on failure is implemented
 

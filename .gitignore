@@ -24,6 +24,7 @@ test-output/
 allure-results/
 allure-report/
 target/cucumber-reports/
+/.allure/
 
 .env
 secret.properties

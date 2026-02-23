@@ -1,7 +1,6 @@
 package com.wizzair.tests.steps;
 
 import com.wizzair.framework.pages.FlightSearchPage;
-import com.wizzair.framework.pages.HomePage;
 import com.wizzair.framework.utils.ScrollHelper;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
