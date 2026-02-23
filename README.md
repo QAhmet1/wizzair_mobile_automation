@@ -9,7 +9,6 @@ This framework is designed following industry best practices for mobile test aut
 - **Cross-platform support**: Android and iOS
 - **BDD approach**: Cucumber with Gherkin syntax
 - **Page Object Model**: Maintainable and reusable page objects
-- **Parallel execution**: TestNG-based parallel test execution
 - **No hardcoded values**: All configuration externalized
 - **Proper synchronization**: Explicit waits, no hard sleeps
 - **Clear locator strategy**: Platform-specific locators with fallbacks
