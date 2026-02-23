@@ -166,13 +166,31 @@ public class BookingPage extends BasePage {
     @iOSXCUITFindBy(accessibility = "")
     private WebElement insuranceTravel;
 
-    @AndroidFindBy(id = "")
+    @AndroidFindBy(id = "changemode")
     @iOSXCUITFindBy(accessibility = "")
     private WebElement priceChangeModal;
 
-    @AndroidFindBy(id = "")
+    @AndroidFindBy(id = "acceptpricechanged")
     @iOSXCUITFindBy(accessibility = "")
     private WebElement acceptPriceChangeButton;
+
+    @AndroidFindBy(uiAutomator = "new UiSelector().text(\"Find booking\")")
+    @iOSXCUITFindBy(accessibility = "Find booking") // iOS usually matches text to accessibility ID
+    private WebElement findBookingTab;
+
+    @AndroidFindBy(uiAutomator = "new UiSelector().text(\"FIND MY BOOKING\")")
+    @iOSXCUITFindBy(accessibility = "FIND MY BOOKING")
+    private WebElement findMyBookingSection;
+
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/last_name_edit_text")
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeTextField[@name='Last name']")
+    private WebElement lastNameInput;
+
+    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/login_button")
+    @iOSXCUITFindBy(accessibility = "FIND MY BOOKING")
+    private WebElement findMyBookingBtn;
+
+
 
 
     /*
@@ -335,6 +353,29 @@ public class BookingPage extends BasePage {
             WaitStrategy.waitForElementInvisible(priceChangeModal, 10);
         }
     }
+
+    public void goToFindBooking() {
+        click(findBookingTab);
+        click(findMyBookingSection);
+    }
+
+    public void enterLastName(String lastName) {
+        sendKeys(lastNameInput, lastName);
+    }
+
+    public String getEnteredLastName() {
+        // Android uses 'text', iOS often uses 'value'
+        String platform = getPlatform().getValue();
+        return platform.equalsIgnoreCase("android") ?
+                lastNameInput.getAttribute("text") :
+                lastNameInput.getAttribute("value");
+    }
+
+    public void clickFindBooking() {
+        click(findMyBookingBtn);
+
+    }
+
 
 //    /**
 //     * Enter first name

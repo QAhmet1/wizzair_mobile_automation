@@ -3,9 +3,11 @@ package com.wizzair.framework.pages;
 import com.wizzair.framework.config.AppConfig;
 import com.wizzair.framework.drivers.DriverManager;
 import com.wizzair.framework.enums.Platform;
+import com.wizzair.framework.utils.AppStateManager;
 import com.wizzair.framework.utils.WaitStrategy;
 import io.appium.java_client.AppiumBy;
 import io.appium.java_client.AppiumDriver;
+import io.appium.java_client.InteractsWithApps;
 import io.appium.java_client.android.AndroidDriver;
 import io.appium.java_client.pagefactory.AppiumFieldDecorator;
 import org.openqa.selenium.Dimension;
@@ -250,5 +252,15 @@ public class BasePage {
             params.put("direction", "down");
             DriverManager.getDriver().executeScript("mobile: scroll", params);
         }
+    }
+
+    /**
+     * This method resides in your BasePage (or a Utility class).
+     * It uses the 'InteractsWithApps' interface which is standard for AppiumDriver.
+     */
+    public void sendAppToBackground(int seconds) {
+        // We cast the driver to InteractsWithApps to access mobile-specific app lifecycle methods
+//        ((InteractsWithApps) driver).runAppInBackground(Duration.ofSeconds(seconds));
+        AppStateManager.sendAppToBackground(seconds);
     }
 }

@@ -1,8 +1,11 @@
 package com.wizzair.tests.steps;
 
 import com.wizzair.framework.pages.BookingPage;
+import io.cucumber.java.PendingException;
 import io.cucumber.java.en.*;
 import io.cucumber.datatable.DataTable;
+import org.testng.Assert;
+
 import java.util.List;
 import java.util.Map;
 
@@ -112,4 +115,5 @@ public class BookingSteps {
     public void verify_error_desc() {
         bookingPage.verifyErrorDescriptionIsVisible();
     }
+
 }
