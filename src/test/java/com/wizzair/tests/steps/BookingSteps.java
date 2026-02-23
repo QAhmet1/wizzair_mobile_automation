@@ -73,47 +73,4 @@ public class BookingSteps {
     public void i_confirm_insurance() {
         bookingPage.clickInsuranceDone();
     }
-
-    @And("I choose {string} as the payment method")
-    public void i_choose_payment_method(String method) {
-        bookingPage.selectCreditCard();
-    }
-
-    @And("I fill in the card details:")
-    public void i_fill_card_details(DataTable dataTable) {
-        // Steps 18-21: Multi-field entry
-        List<Map<String, String>> data = dataTable.asMaps(String.class, String.class);
-        bookingPage.enterPaymentDetails(
-                data.get(0).get("cardNumber"),
-                data.get(0).get("cardHolder"),
-                data.get(0).get("expiry"),
-                data.get(0).get("cvc")
-        );
-    }
-
-    @And("I click {string} to confirm card details")
-    public void i_click_done_card(String btnName) {
-        bookingPage.clickCardDone();
-    }
-
-    @And("I accept the payment terms and conditions")
-    public void i_accept_terms() {
-        bookingPage.tickTermsCheckbox();
-    }
-
-    @And("I click the {string} button")
-    public void i_click_final_pay(String btnName) {
-        bookingPage.clickPayButton();
-    }
-
-    @Then("I should see the {string} error message")
-    public void i_should_see_error(String expectedError) {
-        bookingPage.verifyPaymentFailedText(expectedError);
-    }
-
-    @And("the error description should be displayed")
-    public void verify_error_desc() {
-        bookingPage.verifyErrorDescriptionIsVisible();
-    }
-
 }

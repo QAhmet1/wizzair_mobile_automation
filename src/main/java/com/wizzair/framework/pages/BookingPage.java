@@ -42,12 +42,10 @@ public class BookingPage extends BasePage {
     @iOSXCUITFindBy(accessibility = "")
     private WebElement searchFlightsBtn;
 
-    // 1. Flight Selection
     @AndroidFindBy(uiAutomator = "new UiSelector().resourceId(\"com.wizzair.WizzAirApp:id/flight_select_journey_normal_price\").instance(0)")
     @iOSXCUITFindBy(accessibility = "")
     private WebElement firstFlightPrice;
 
-    // 2. Fare Selection
     @AndroidFindBy(xpath = "//android.widget.TextView[@text=\"Travel Light\"]")
     @iOSXCUITFindBy(accessibility = "")
     private WebElement travelLightFare;
@@ -60,7 +58,6 @@ public class BookingPage extends BasePage {
     @iOSXCUITFindBy(accessibility = "")
     private WebElement selectBasic;
 
-    // 3, 4, 7, 9, 11, 13, 14. Standard Next/Bottom Button
     @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/bookingFlowBottomSheet_nextBtn")
     @iOSXCUITFindBy(accessibility = "")
     private WebElement bookingNextButton;
@@ -69,32 +66,26 @@ public class BookingPage extends BasePage {
     @iOSXCUITFindBy(accessibility = "")
     private WebElement termsAndConditionCheckBox;
 
-    // 5. WDC Discount Modal - Requires Scroll
     @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/wdc_no_or_back_button")
     @iOSXCUITFindBy(accessibility = "")
     private WebElement wdcNoButton;
 
-    // 6. PRM Selection
     @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/passengerAddNameFragment_prm_no_txt")
     @iOSXCUITFindBy(accessibility = "")
     private WebElement prmNoSelection;
 
-    // 8. Baggage Selection
     @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/baggageCheckedInView_smallCheckedInBaggage")
     @iOSXCUITFindBy(accessibility = "")
     private WebElement smallCheckedInBaggage;
 
-    // 10. Cabin Bag Selection
     @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/baggageListItemView_textView_cabin")
     @iOSXCUITFindBy(accessibility = "")
     private WebElement cabinBagSelection;
 
-    // 12. Seat Selection Skip
     @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/srf_no_seat_title")
     @iOSXCUITFindBy(accessibility = "")
     private WebElement noSeatSelection;
 
-    // 15, 16. Insurance
     @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/insurance_no_insurance")
     @iOSXCUITFindBy(accessibility = "")
     private WebElement noInsuranceOption;
@@ -102,49 +93,6 @@ public class BookingPage extends BasePage {
     @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/insurance_doneButtonSticky")
     @iOSXCUITFindBy(accessibility = "")
     private WebElement insuranceDoneButton;
-
-    // 17-21. Payment Form
-    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/paymentFragment_paymentOptions_creditCard")
-    @iOSXCUITFindBy(accessibility = "")
-    private WebElement creditCardOption;
-
-    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/creditCard_cardNumber_textInputEditText")
-    @iOSXCUITFindBy(accessibility = "")
-    private WebElement cardNumberInput;
-
-    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/creditCard_cardHolderName_textInputEditText")
-    @iOSXCUITFindBy(accessibility = "")
-    private WebElement cardHolderInput;
-
-    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/creditCard_expiry_textInputEditText")
-    @iOSXCUITFindBy(accessibility = "")
-    private WebElement cardExpiryInput;
-
-    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/creditCard_cvc_textInputEditText")
-    @iOSXCUITFindBy(accessibility = "")
-    private WebElement cardCvcInput;
-
-    // 22-24. Finalize Payment
-    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/creditCard_done")
-    @iOSXCUITFindBy(accessibility = "")
-    private WebElement cardDoneButton;
-
-    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/paymentFragment_ppgccOutgoing_checkBox")
-    @iOSXCUITFindBy(accessibility = "")
-    private WebElement termsCheckbox;
-
-    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/paymentFragment_payButton")
-    @iOSXCUITFindBy(accessibility = "")
-    private WebElement payButton;
-
-    // 25-26. Errors
-    @AndroidFindBy(uiAutomator = "new UiSelector().text(\"Payment failed\")")
-    @iOSXCUITFindBy(accessibility = "")
-    private WebElement paymentFailedHeader;
-
-    @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/paymentError_description")
-    @iOSXCUITFindBy(accessibility = "")
-    private WebElement errorDescription;
 
     @AndroidFindBy(uiAutomator = "new UiSelector().text(\"NEXT\")")
     @iOSXCUITFindBy(accessibility = "")
@@ -161,7 +109,6 @@ public class BookingPage extends BasePage {
     @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/srf_seat_map_title")
     @iOSXCUITFindBy(accessibility = "")
     private WebElement chooseYourSeatLaterTitle;
-
 
     @AndroidFindBy(id = "com.wizzair.WizzAirApp:id/insurance_travel")
     @iOSXCUITFindBy(accessibility = "")
@@ -196,7 +143,6 @@ public class BookingPage extends BasePage {
     public void searchFlight(String leaving, String going, int dayToAdd){
         click(leavingFrom);
         ScrollHelper.scrollToText(leaving);
-//        flightSearchPage.scrollToElement(leaving);
         click(goingTo);
         ScrollHelper.scrollToText(going);
         click(departureDate);
@@ -257,38 +203,6 @@ public class BookingPage extends BasePage {
         click(insuranceDoneButton);
     }
 
-    public void selectCreditCard() {
-        click(creditCardOption);
-    }
-
-    public void enterPaymentDetails(String cardNo, String holder, String expiry, String cvc) {
-        sendKeys(cardNumberInput, cardNo);
-        sendKeys(cardHolderInput, holder);
-        sendKeys(cardExpiryInput, expiry);
-        sendKeys(cardCvcInput, cvc);
-    }
-
-    public void clickCardDone() {
-        click(cardDoneButton);
-    }
-
-    public void tickTermsCheckbox() {
-        ScrollHelper.dragElementUpUntilVisible(termsCheckbox);
-        click(termsCheckbox);
-    }
-
-    public void clickPayButton() {
-        click(payButton);
-    }
-
-    public void verifyPaymentFailedText(String expectedText) {
-        isDisplayed(paymentFailedHeader);
-    }
-
-    public void verifyErrorDescriptionIsVisible() {
-        isDisplayed(errorDescription);
-    }
-
     /**
      * Calculates a date by adding days to today and selects it on the calendar.
      * Supports both Android and iOS accessibility ID patterns.
@@ -318,7 +232,6 @@ public class BookingPage extends BasePage {
             click(dateElement);
         } catch (Exception e) {
             System.err.println("Target date element not found: " + targetDate.toString());
-            // If not found, you might need to click 'Next Month' button here
             throw e;
         }
     }

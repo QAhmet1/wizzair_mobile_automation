@@ -1,67 +1,63 @@
 package com.wizzair.tests.steps;
 
 import com.wizzair.framework.pages.PaymentPage;
+import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.testng.Assert;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * Step definitions for Payment Inside a WebView scenario
  */
 public class PaymentSteps {
 
-    private PaymentPage paymentPage;
+    PaymentPage paymentPage = new PaymentPage();
 
-    public PaymentSteps() {
-        paymentPage = new PaymentPage();
+    @And("I choose {string} as the payment method")
+    public void i_choose_payment_method(String method) {
+        paymentPage.selectCreditCard();
     }
 
-    @When("I proceed to the payment step")
-    public void iProceedToThePaymentStep() {
-        Assert.assertTrue(paymentPage.isPageLoaded(),
-            "Payment page should be loaded");
+    @And("I fill in the card details:")
+    public void i_fill_card_details(DataTable dataTable) {
+        // Steps 18-21: Multi-field entry
+        List<Map<String, String>> data = dataTable.asMaps(String.class, String.class);
+        paymentPage.enterPaymentDetails(
+                data.get(0).get("cardNumber"),
+                data.get(0).get("cardHolder"),
+                data.get(0).get("expiry"),
+                data.get(0).get("cvc")
+        );
     }
 
-    @Then("I should see the payment form in a WebView")
-    public void iShouldSeeThePaymentFormInAWebView() {
-        boolean webViewAvailable = paymentPage.switchToWebViewContext();
-        Assert.assertTrue(webViewAvailable,
-            "WebView context should be available for payment form");
-        
-        // Switch back to native for other operations
-        paymentPage.switchToNativeContext();
+    @And("I click {string} to confirm card details")
+    public void i_click_done_card(String btnName) {
+        paymentPage.clickCardDone();
     }
 
-    @When("I fill in the payment form with card number {string}, cardholder {string}, expiry {string}, and CVV {string}")
-    public void iFillInThePaymentForm(String cardNumber, String cardholderName, String expiryDate, String cvv) {
-        paymentPage.fillPaymentForm(cardNumber, cardholderName, expiryDate, cvv);
+    @And("I accept the payment terms and conditions")
+    public void i_accept_terms() {
+        paymentPage.tickTermsCheckbox();
     }
 
-    @And("I submit the payment")
-    public void iSubmitThePayment() {
-        // Payment submission is handled in fillPaymentForm method
-        // This step is for clarity in the feature file
+    @And("I click the {string} button")
+    public void i_click_final_pay(String btnName) {
+        paymentPage.clickPayButton();
     }
 
-    @Then("I should return to the native app context")
-    public void iShouldReturnToTheNativeAppContext() {
-        boolean inNativeContext = paymentPage.switchToNativeContext();
-        Assert.assertTrue(inNativeContext,
-            "Should be back in native app context after payment");
+    @Then("I should see the {string} error message")
+    public void i_should_see_error(String expectedError) {
+        paymentPage.verifyPaymentFailedText(expectedError);
     }
 
-    @And("I should see payment confirmation")
-    public void iShouldSeePaymentConfirmation() {
-        boolean paymentSuccess = paymentPage.verifyPaymentSuccess();
-        Assert.assertTrue(paymentSuccess,
-            "Payment should be successful");
+    @And("the error description should be displayed")
+    public void verify_error_desc() {
+        paymentPage.verifyErrorDescriptionIsVisible();
     }
 
-    @When("I complete the payment with card number {string}, cardholder {string}, expiry {string}, and CVV {string}")
-    public void iCompleteThePayment(String cardNumber, String cardholderName, String expiryDate, String cvv) {
-        boolean success = paymentPage.completePayment(cardNumber, cardholderName, expiryDate, cvv);
-        Assert.assertTrue(success, "Payment should complete successfully");
-    }
 }
 
