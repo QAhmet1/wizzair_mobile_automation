@@ -65,7 +65,6 @@ public class ScrollHelper {
                     return;
                 }
             } catch (Exception ignored) {
-                // Element not found yet
             }
             scrollByScreenRatio();
 
