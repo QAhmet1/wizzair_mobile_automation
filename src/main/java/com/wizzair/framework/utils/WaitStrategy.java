@@ -115,7 +115,6 @@ public class WaitStrategy {
                         return element;
                     }
                 } catch (Exception e) {
-                    // Continue checking other elements
                 }
             }
             return null;

@@ -118,11 +118,3 @@ Open: `target/cucumber-reports.html`
 ```bash
 mvn allure:serve
 ```
-
-## Next Steps
-
-1. Review `README.md` for detailed documentation
-2. Update locator IDs in page objects with actual app IDs
-3. Customize permission handler for your app's dialogs
-4. Configure CI/CD pipeline for automated runs
-
